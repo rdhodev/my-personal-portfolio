@@ -9,8 +9,10 @@ import { getCroppedImg } from "@/utils/cropImage";
 interface Profile {
   id: string;
   full_name: string;
+  city: string | null;
   role_tagline: string;
   hero_headline: string;
+  hero_bio: string | null;
   about_me: string;
   resume_url: string | null;
   is_available: boolean;
@@ -30,8 +32,10 @@ export default function AdminProfilePage() {
   const [profile, setProfile] = useState<Profile>({
     id: PROFILE_ID,
     full_name: "",
+    city: "",
     role_tagline: "",
     hero_headline: "",
+    hero_bio: "",
     about_me: "",
     resume_url: null,
     is_available: true,
@@ -353,7 +357,7 @@ export default function AdminProfilePage() {
             <div>
               <h3 className="font-semibold text-bone text-sm mb-4">Hero Section</h3>
               <div className="space-y-4">
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                   <div>
                     <label className="block text-xs font-medium text-mist mb-1.5">Full Name</label>
                     <input
@@ -361,6 +365,16 @@ export default function AdminProfilePage() {
                       value={profile.full_name}
                       onChange={(e) => handleChange("full_name", e.target.value)}
                       className="w-full px-3 py-2.5 rounded-xl border border-coal-700 bg-coal-950 text-bone text-sm focus:outline-none focus:ring-2 focus:ring-pine-500/20 focus:border-pine-500"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-medium text-mist mb-1.5">City / Location</label>
+                    <input
+                      type="text"
+                      placeholder="e.g. Pekanbaru"
+                      value={profile.city ?? ""}
+                      onChange={(e) => handleChange("city", e.target.value)}
+                      className="w-full px-3 py-2.5 rounded-xl border border-coal-700 bg-coal-950 text-bone text-sm focus:outline-none focus:ring-2 focus:ring-pine-500/20 focus:border-pine-500 placeholder:text-coal-600"
                     />
                   </div>
                   <div>
@@ -380,6 +394,19 @@ export default function AdminProfilePage() {
                     value={profile.hero_headline}
                     onChange={(e) => handleChange("hero_headline", e.target.value)}
                     className="w-full px-3 py-2.5 rounded-xl border border-coal-700 bg-coal-950 text-bone text-sm focus:outline-none focus:ring-2 focus:ring-pine-500/20 focus:border-pine-500 resize-none"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-mist mb-1.5">
+                    Hero Bio
+                    <span className="ml-2 font-normal text-coal-500">(paragraf singkat di bawah headline — tampil di hero section)</span>
+                  </label>
+                  <textarea
+                    rows={2}
+                    placeholder="e.g. I love building clean UIs and scalable backends..."
+                    value={profile.hero_bio ?? ""}
+                    onChange={(e) => handleChange("hero_bio", e.target.value)}
+                    className="w-full px-3 py-2.5 rounded-xl border border-coal-700 bg-coal-950 text-bone text-sm focus:outline-none focus:ring-2 focus:ring-pine-500/20 focus:border-pine-500 resize-none placeholder:text-coal-600"
                   />
                 </div>
                 <div>

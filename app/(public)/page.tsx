@@ -55,9 +55,11 @@ function RevealSection({ children, className = "" }: { children: React.ReactNode
 interface Profile {
   about_me: string;
   avatar_url: string | null;
+  city: string | null;
   email: string | null;
   full_name: string;
   github_url: string | null;
+  hero_bio: string | null;
   hero_headline: string;
   instagram_url: string | null;
   is_available: boolean;
@@ -83,6 +85,7 @@ export default function Home() {
   const [certificates, setCertificates] = useState<Certificate[]>([]);
   const [services, setServices] = useState<Service[]>([]);
   const [projects, setProjects] = useState<Project[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
     async function fetchAll() {
@@ -101,6 +104,7 @@ export default function Home() {
       if (certsRes.data) setCertificates(certsRes.data as Certificate[]);
       if (servicesRes.data) setServices(servicesRes.data as Service[]);
       if (projectsRes.data) setProjects(projectsRes.data as Project[]);
+      setIsLoading(false);
     }
     fetchAll();
   }, []);
@@ -112,7 +116,9 @@ export default function Home() {
 
   const displayName = profile?.full_name ?? "Ridho";
   const displayHeroHeadline = profile?.hero_headline ?? "Building products that feel obvious to use.";
+  const displayHeroBio = profile?.hero_bio ?? null;
   const displayRole = profile?.role_tagline ?? "Front-End Developer & UI Designer";
+  const displayCity = profile?.city ?? "Pekanbaru";
   const displayAbout = profile?.about_me ?? "Freelance developer with 4+ years of experience building websites and web applications for local and international clients.";
 
   return (
@@ -120,65 +126,90 @@ export default function Home() {
 
       {/* ── HERO ─────────────────────────────────────────────────────────── */}
       <section className="relative overflow-hidden min-h-[90vh] sm:min-h-screen flex items-center">
-        {/* Glow orbs */}
-        <div className="pointer-events-none absolute -top-40 -right-32 w-[24rem] sm:w-[28rem] h-[24rem] sm:h-[28rem] rounded-full bg-pine-700/20 blur-[80px] sm:blur-[100px]" />
-        <div className="pointer-events-none absolute bottom-0 left-1/4 w-[16rem] sm:w-[20rem] h-[16rem] sm:h-[20rem] rounded-full bg-pine-900/20 blur-[70px] sm:blur-[90px]" />
+        {/* Paper texture noise overlay */}
+        <div className="pointer-events-none absolute inset-0 opacity-[0.03]" style={{ backgroundImage: "url('data:image/svg+xml,%3Csvg viewBox=%220 0 256 256%22 xmlns=%22http://www.w3.org/2000/svg%22%3E%3Cfilter id=%22n%22%3E%3CfeTurbulence type=%22fractalNoise%22 baseFrequency=%220.9%22 numOctaves=%224%22 stitchTiles=%22stitch%22/%3E%3C/filter%3E%3Crect width=%22256%22 height=%22256%22 filter=%22url(%23n)%22 opacity=%221%22/%3E%3C/svg%3E')" }} />
+
+        {/* Decorative torn paper shapes in background */}
+        <div className="pointer-events-none absolute -top-20 -right-20 w-72 h-72 bg-coal-900 rotate-12 border-2 border-coal-800 shadow-[8px_8px_0px_#0a0d0b] paper-cutout" />
+        <div className="pointer-events-none absolute -bottom-16 -left-16 w-56 h-56 bg-coal-900/60 -rotate-6 border-2 border-coal-800 paper-cutout" />
+        <div className="pointer-events-none absolute top-1/4 right-1/3 w-32 h-32 bg-pine-900/10 rotate-45 border border-pine-800/20 paper-cutout-sm" />
 
         <div className="max-w-5xl mx-auto px-4 pt-10 sm:pt-14 pb-14 sm:pb-24 w-full flex flex-col-reverse lg:grid lg:grid-cols-2 gap-8 sm:gap-12 items-center relative z-10">
-          {/* Text */}
+          {/* Text — layered paper card */}
           <motion.div
             ref={heroRef}
             initial="hidden"
             animate="visible"
             variants={stagger}
-            className="w-full text-center lg:text-left"
+            className="w-full text-center lg:text-left relative"
           >
-            {/* Brutalist Hello Tag with corner handles */}
-            <motion.div variants={fadeUp} className="inline-block mb-4">
-              <div className="relative inline-flex items-center gap-1.5 px-3 py-1 bg-coal-900 border-2 border-pine-500 font-mono text-xs text-pine-400 font-semibold shadow-[3px_3px_0px_#1F7A4C]">
-                {/* 4 Corner handles (brutalist design selector) */}
-                <span className="absolute -top-1 -left-1 w-2 h-2 bg-pine-400 border border-coal-950" />
-                <span className="absolute -top-1 -right-1 w-2 h-2 bg-pine-400 border border-coal-950" />
-                <span className="absolute -bottom-1 -left-1 w-2 h-2 bg-pine-400 border border-coal-950" />
-                <span className="absolute -bottom-1 -right-1 w-2 h-2 bg-pine-400 border border-coal-950" />
-                <span>Hi everyone 👋, I'm {displayName}</span>
+            {/* Paper cutout tag — tilted tape label */}
+            <motion.div variants={fadeUp} className="inline-block mb-5">
+              <div className="relative inline-flex items-center gap-1.5 px-4 py-1.5 bg-pine-500 text-coal-950 font-mono text-xs font-bold -rotate-2 shadow-[4px_4px_0px_#000000] paper-cutout-sm">
+                {/* Tape strips */}
+                <span className="absolute -top-1.5 left-3 w-8 h-3 bg-coal-800/40 rotate-3" />
+                <span className="absolute -top-1.5 right-3 w-6 h-3 bg-coal-800/40 -rotate-2" />
+                {isLoading ? (
+                  <span className="animate-pulse inline-block h-3 w-32 rounded bg-pine-700/60" />
+                ) : (
+                  <span>Hi everyone 👋, I'm {displayName}</span>
+                )}
               </div>
             </motion.div>
 
-            <motion.h1
-              variants={fadeUp}
-              custom={0.08}
-              className="font-display font-bold text-2xl sm:text-3xl lg:text-4xl text-bone mb-3.5 tracking-tight leading-snug"
-            >
-              Building products<br className="hidden sm:block" />
-              {" "}that feel{" "}
-              <span className="text-pine-400 underline decoration-pine-500 decoration-2">obvious</span> to use.
-            </motion.h1>
+            {/* Headline */}
+            <motion.div variants={fadeUp} custom={0.08} className="mb-3.5">
+              {isLoading ? (
+                <div className="space-y-3 animate-pulse">
+                  <div className="h-8 sm:h-10 rounded bg-coal-800 w-72 sm:w-96" />
+                  <div className="h-8 sm:h-10 rounded bg-coal-800 w-56 sm:w-72" />
+                </div>
+              ) : (
+                <h1 className="font-display font-bold text-2xl sm:text-3xl lg:text-4xl text-bone tracking-tight leading-snug">
+                  {displayHeroHeadline}
+                </h1>
+              )}
+            </motion.div>
 
-            <motion.p
+            {/* Bio */}
+            <motion.div
               variants={fadeUp}
               custom={0.16}
-              className="text-mist text-xs sm:text-sm max-w-md mx-auto lg:mx-0 mb-6 sm:mb-7 leading-relaxed font-mono"
+              className="text-mist text-xs sm:text-sm max-w-md mx-auto lg:mx-0 mb-6 sm:mb-7 font-mono"
             >
-              I'm {displayName.split(" ")[0]}, {displayRole.toLowerCase()} at Pekanbaru. {displayHeroHeadline}
-            </motion.p>
+              {isLoading ? (
+                <div className="space-y-2 animate-pulse">
+                  <div className="h-3 rounded bg-coal-800 w-full" />
+                  <div className="h-3 rounded bg-coal-800 w-4/5" />
+                  <div className="h-3 rounded bg-coal-800 w-3/5" />
+                </div>
+              ) : (
+                <p className="leading-relaxed">
+                  {displayRole} · {displayCity}{displayHeroBio ? `. ${displayHeroBio}` : "."}
+                </p>
+              )}
+            </motion.div>
 
+            {/* CTA buttons — paper cutout buttons */}
             <motion.div variants={fadeUp} custom={0.24} className="flex flex-col sm:flex-row items-stretch sm:items-center justify-center lg:justify-start gap-3 sm:gap-4 mb-8 sm:mb-10">
               <a
                 href="#work"
-                className="brutal-btn inline-flex items-center justify-center gap-2 bg-pine-400 text-coal-950 text-xs sm:text-sm font-bold px-5 py-2.5 rounded-sm hover:bg-pine-300"
+                className="inline-flex items-center justify-center gap-2 bg-pine-400 text-coal-950 text-xs sm:text-sm font-bold px-5 py-2.5 shadow-[4px_4px_0px_#000000] hover:shadow-[2px_2px_0px_#000000] hover:translate-x-[2px] hover:translate-y-[2px] transition-all duration-150 active:shadow-none active:translate-x-1 active:translate-y-1"
               >
                 View my work <Icon icon="solar:arrow-right-linear" />
               </a>
               <a
-                href="/api/download-cv"
-                download="CV_Ridho_Hidayat.pdf"
-                className="brutal-btn inline-flex items-center justify-center gap-2 bg-coal-900 text-bone text-xs sm:text-sm font-bold px-5 py-2.5 rounded-sm hover:bg-coal-800 border-2 border-coal-600 cursor-pointer"
+                href={profile?.resume_url ?? "/api/download-cv"}
+                download={profile?.resume_url ? `CV_${displayName.replace(/\s+/g, "_")}.pdf` : "CV_Ridho_Hidayat.pdf"}
+                target={profile?.resume_url ? "_blank" : undefined}
+                rel="noopener noreferrer"
+                className="inline-flex items-center justify-center gap-2 bg-coal-900 text-bone text-xs sm:text-sm font-bold px-5 py-2.5 border-2 border-coal-600 shadow-[4px_4px_0px_#000000] hover:shadow-[2px_2px_0px_#000000] hover:translate-x-[2px] hover:translate-y-[2px] transition-all duration-150 active:shadow-none active:translate-x-1 active:translate-y-1 cursor-pointer"
               >
                 <Icon icon="solar:download-minimalistic-bold" /> Download CV
               </a>
             </motion.div>
 
+            {/* Social links — small paper tags */}
             <motion.div variants={fadeUp} custom={0.32} className="flex items-center justify-center lg:justify-start gap-3 text-xs font-mono">
               {[
                 {
@@ -198,15 +229,16 @@ export default function Home() {
                 },
               ]
                 .filter((social) => Boolean(social.href))
-                .map((social) => (
+                .map((social, i) => (
                   <a
                     key={social.label}
                     href={social.href}
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label={social.label}
-                    className="group inline-flex items-center gap-1.5 px-3 py-1.5 bg-coal-900 border border-coal-700 rounded-sm text-mist hover:text-pine-300 hover:border-pine-500/60 hover:bg-coal-800 transition-all text-xs"
+                    className="group inline-flex items-center gap-1.5 px-3 py-1.5 bg-coal-900 border border-coal-700 text-mist hover:text-pine-300 hover:border-pine-500/60 hover:bg-coal-800 transition-all text-xs shadow-[3px_3px_0px_#000000] hover:shadow-[1px_1px_0px_#000000] hover:translate-x-[2px] hover:translate-y-[2px]"
                     title={social.label}
+                    style={{ rotate: `${i % 2 === 0 ? "1" : "-1"}deg` }}
                   >
                     <Icon icon={social.icon} className="text-base text-pine-400 group-hover:scale-110 transition-transform" />
                     <span className="hidden sm:inline font-sans">{social.label}</span>
@@ -215,19 +247,19 @@ export default function Home() {
             </motion.div>
           </motion.div>
 
-          {/* Brutalist Profile Photo Container with Geometric Backdrops */}
+          {/* Papercutout Profile Photo — stacked layered paper */}
           <motion.div
             initial="hidden"
             animate="visible"
             variants={fadeLeft}
             className="relative mx-auto w-[220px] sm:w-[260px] lg:w-[310px] aspect-[4/5] flex items-center justify-center select-none"
           >
-            {/* Brutalist offset background boxes */}
-            <div className="absolute inset-0 bg-pine-500 translate-x-2 sm:translate-x-2.5 translate-y-2 sm:translate-y-2.5 rounded-sm border-2 border-coal-950" />
-            <div className="absolute inset-0 bg-coal-900 rounded-sm border-2 border-pine-400/80 shadow-[4px_4px_0px_#000000] sm:shadow-[5px_5px_0px_#000000] overflow-hidden">
-              {/* Corner accent marks */}
-
-
+            {/* Layer 3 — deepest shadow */}
+            <div className="absolute inset-0 bg-coal-800 translate-x-4 translate-y-4 rotate-3 border-2 border-coal-700 paper-cutout" />
+            {/* Layer 2 — green accent paper */}
+            <div className="absolute inset-0 bg-pine-500 translate-x-2 translate-y-2 -rotate-1 border-2 border-coal-950 paper-cutout" />
+            {/* Layer 1 — main photo frame */}
+            <div className="absolute inset-0 bg-coal-900 border-2 border-coal-700 shadow-[6px_6px_0px_#000000] overflow-hidden rotate-[0.5deg] paper-cutout">
               {profile?.avatar_url ? (
                 <Image
                   src={profile.avatar_url}
@@ -473,28 +505,47 @@ export default function Home() {
 
       {/* ── CERTIFICATES ─────────────────────────────────────────────────── */}
       {certificates.length > 0 && (
-        <section id="certificates" className="max-w-5xl mx-auto px-4 py-20 md:py-28">
+        <section id="certificates" className="max-w-5xl mx-auto px-4 py-14 sm:py-20 md:py-28">
           <RevealSection>
-            <motion.p variants={staggerItem} className="font-mono text-xs font-medium text-pine-400 mb-3">// certificates</motion.p>
+            <motion.p variants={staggerItem} className="font-mono text-xs font-medium text-pine-400 mb-2">// certificates</motion.p>
             <motion.h2 variants={staggerItem} className="font-display font-bold text-xl sm:text-2xl text-bone mb-8 tracking-tight">
-              Certificates &amp; credentials
+              Certificates &amp; Credentials
             </motion.h2>
-            <motion.div variants={stagger} className="grid grid-cols-1 sm:grid-cols-3 gap-5">
-              {certificates.map((cert) => (
+
+            {/* Table-style list */}
+            <motion.div variants={stagger} className="flex flex-col divide-y divide-coal-800/60">
+              {certificates.map((cert, idx) => (
                 <motion.div
                   key={cert.id}
                   variants={staggerItem}
-                  whileHover={{ y: -3 }}
-                  className="rounded-sm p-5 flex items-start gap-3.5"
-                  style={{ background: "#0A0D0B", border: "1px solid #212922" }}
+                  whileHover={{ x: 4 }}
+                  transition={{ duration: 0.2 }}
+                  className="group flex items-center gap-4 py-4 sm:py-5 cursor-default"
                 >
-                  <div className={`w-10 h-10 rounded-sm bg-gradient-to-br ${cert.color} flex items-center justify-center shrink-0`}>
-                    <Icon icon="solar:diploma-verified-bold-duotone" className="text-white/90 text-lg" />
+                  {/* Index */}
+                  <span className="font-mono text-[11px] text-coal-600 w-5 shrink-0 group-hover:text-pine-500 transition-colors">
+                    {String(idx + 1).padStart(2, "0")}
+                  </span>
+
+                  {/* Color dot badge */}
+                  <div className={`w-8 h-8 rounded-sm bg-gradient-to-br ${cert.color} flex items-center justify-center shrink-0 shadow-sm`}>
+                    <Icon icon="solar:diploma-verified-bold-duotone" className="text-white/90 text-sm" />
                   </div>
-                  <div>
-                    <h3 className="font-medium text-bone text-sm">{cert.title}</h3>
-                    <p className="text-xs text-mist mt-0.5">{cert.issuer} · {cert.date}</p>
+
+                  {/* Title + issuer */}
+                  <div className="flex-1 min-w-0">
+                    <p className="font-medium text-bone text-sm truncate group-hover:text-pine-300 transition-colors">{cert.title}</p>
+                    <p className="text-xs text-mist mt-0.5 truncate">{cert.issuer}</p>
                   </div>
+
+                  {/* Date — pushed to right */}
+                  <span className="font-mono text-[11px] text-coal-500 shrink-0 ml-auto">{cert.date}</span>
+
+                  {/* Arrow hint */}
+                  <Icon
+                    icon="solar:arrow-right-linear"
+                    className="text-coal-700 group-hover:text-pine-400 text-base shrink-0 transition-colors"
+                  />
                 </motion.div>
               ))}
             </motion.div>
@@ -504,9 +555,9 @@ export default function Home() {
 
       {/* ── SERVICES ─────────────────────────────────────────────────────── */}
       {services.length > 0 && (
-        <section id="services" className="max-w-5xl mx-auto px-4 py-20 md:py-28">
+        <section id="services" className="max-w-5xl mx-auto px-4 py-14 sm:py-20 md:py-28">
           <RevealSection>
-            <motion.p variants={staggerItem} className="font-mono text-xs font-medium text-pine-400 mb-3">// services</motion.p>
+            <motion.p variants={staggerItem} className="font-mono text-xs font-medium text-pine-400 mb-2">// services</motion.p>
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
               <motion.h2 variants={staggerItem} className="font-display font-bold text-xl sm:text-2xl text-bone tracking-tight">
                 How I can help you
@@ -515,46 +566,42 @@ export default function Home() {
                 Available for freelance &amp; contracts
               </motion.p>
             </div>
-            <motion.div variants={stagger} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            <motion.div variants={stagger} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
               {services.map((srv, idx) => (
                 <motion.div
                   key={srv.id}
                   variants={staggerItem}
-                  whileHover={{ y: -5 }}
-                  transition={{ duration: 0.25 }}
-                  className="group relative rounded-sm p-6 flex flex-col justify-between overflow-hidden transition-all duration-300 border border-coal-700/80 hover:border-pine-500/70"
-                  style={{
-                    background: "linear-gradient(180deg, #0e120f 0%, #080a09 100%)",
-                    boxShadow: "0 10px 30px -10px rgba(0, 0, 0, 0.5)",
-                  }}
+                  whileHover={{ y: -4 }}
+                  transition={{ duration: 0.2 }}
+                  className="group relative rounded-sm p-5 flex flex-col gap-4 border border-coal-800 hover:border-pine-500/50 transition-all duration-300"
+                  style={{ background: "#080a09" }}
                 >
-                  {/* Subtle top gradient glow on hover */}
-                  <div className="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 w-48 h-24 bg-pine-500/10 blur-2xl group-hover:bg-pine-500/20 transition-all duration-500" />
-
-                  {/* Corner indicator */}
-                  <div className="absolute top-0 right-0 w-8 h-8 pointer-events-none overflow-hidden">
-                    <div className="absolute top-0 right-0 w-2 h-2 border-t-2 border-r-2 border-pine-500/40 group-hover:border-pine-400 transition-colors" />
+                  {/* Top row: icon + index */}
+                  <div className="flex items-start justify-between">
+                    <div className="w-10 h-10 rounded-sm flex items-center justify-center bg-coal-900 border border-coal-700 text-pine-400 group-hover:border-pine-500/60 group-hover:text-pine-300 transition-all duration-300">
+                      <Icon icon={srv.icon || "solar:widget-bold-duotone"} className="text-xl" />
+                    </div>
+                    <span className="font-mono text-[10px] font-semibold text-coal-600 group-hover:text-pine-500/70 transition-colors pt-1">
+                      {String(idx + 1).padStart(2, "0")}
+                    </span>
                   </div>
 
-                  <div>
-                    {/* Header: Icon & Index number */}
-                    <div className="flex items-center justify-between mb-5">
-                      <div className="w-12 h-12 rounded-sm flex items-center justify-center bg-coal-900/90 border border-coal-700/80 text-pine-400 group-hover:border-pine-500/60 group-hover:bg-pine-950/40 group-hover:text-pine-300 group-hover:shadow-[0_0_15px_rgba(63,187,125,0.15)] transition-all duration-300">
-                        <Icon icon={srv.icon || "solar:widget-bold-duotone"} className="text-2xl transition-transform duration-300 group-hover:scale-110" />
-                      </div>
-                      <span className="font-mono text-[11px] font-semibold text-coal-500 group-hover:text-pine-500/60 transition-colors">
-                        0{idx + 1}
-                      </span>
-                    </div>
-
-                    {/* Title & Description */}
-                    <h3 className="font-display font-bold text-base sm:text-lg text-bone mb-2 group-hover:text-pine-400 transition-colors duration-200">
+                  {/* Content */}
+                  <div className="flex flex-col gap-1.5">
+                    <h3 className="font-semibold text-sm text-bone group-hover:text-pine-300 transition-colors leading-snug">
                       {srv.title}
                     </h3>
-                    <p className="text-xs text-mist leading-relaxed mb-6 font-sans">
+                    <p className="text-xs text-mist leading-relaxed">
                       {srv.description}
                     </p>
                   </div>
+
+                  {/* Bottom: price tag */}
+                  {srv.price && (
+                    <div className="mt-auto pt-3 border-t border-coal-800/80">
+                      <span className="font-mono text-[11px] text-pine-400 font-medium">{srv.price}</span>
+                    </div>
+                  )}
                 </motion.div>
               ))}
             </motion.div>
