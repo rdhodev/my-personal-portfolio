@@ -3,9 +3,10 @@
 import Link from "next/link";
 import Image from "next/image";
 import { Icon } from "@iconify/react";
-import { AnimatePresence, motion, useInView } from "framer-motion";
+import { motion, useInView } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
 import { createClient } from "@/utils/supabase/client";
+import { resolveUniqueServiceIcons } from "@/utils/service-icon";
 
 // ─── Shared Button Styles ─────────────────────────────────────────────────────
 const BTN_PRESS = "inline-flex items-center justify-center font-bold shadow-[4px_4px_0px_#000000] hover:shadow-[2px_2px_0px_#000000] hover:translate-x-[2px] hover:translate-y-[2px] transition-all duration-150 active:shadow-none active:translate-x-1 active:translate-y-1 cursor-pointer";
@@ -91,7 +92,6 @@ export default function Home() {
   const [services, setServices] = useState<Service[]>([]);
   const [projects, setProjects] = useState<Project[]>([]);
   const [isLoading, setIsLoading] = useState(true);
-  const [activeSkillCategory, setActiveSkillCategory] = useState<string>("All");
 
   useEffect(() => {
     async function fetchAll() {
@@ -114,15 +114,6 @@ export default function Home() {
     }
     fetchAll();
   }, []);
-
-  const skillGroups = ["Programming", "Mobile", "Web", "AI", "Tools", "Others"].map((cat) => ({
-    label: cat,
-    skills: skills.filter((s) => s.category === cat),
-  })).filter((g) => g.skills.length > 0);
-
-  const filteredSkills = activeSkillCategory === "All"
-    ? skills
-    : skills.filter((s) => s.category === activeSkillCategory);
 
   const displayName = profile?.full_name ?? "Ridho";
   const displayHeroHeadline = profile?.hero_headline ?? "Building products that feel obvious to use.";
@@ -351,53 +342,10 @@ export default function Home() {
       {/* ── SKILLS ───────────────────────────────────────────────────────── */}
       <section id="skills" className="max-w-5xl mx-auto px-4 py-14 sm:py-20 md:py-28">
         <RevealSection>
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-2 sm:gap-4 mb-6 sm:mb-8">
-            <div>
-              <motion.p variants={staggerItem} className="font-mono text-xs font-medium text-pine-400 mb-2 sm:mb-3">// skills</motion.p>
-              <motion.h2 variants={staggerItem} className="font-display font-bold text-xl sm:text-2xl text-bone tracking-tight">
-                Tools I use on a daily basis
-              </motion.h2>
-            </div>
-            {skills.length > 0 && (
-              <motion.p variants={staggerItem} className="font-mono text-xs text-mist">
-                {filteredSkills.length} {filteredSkills.length === 1 ? "tool" : "tools"} {activeSkillCategory !== "All" ? `in ${activeSkillCategory}` : "total"}
-              </motion.p>
-            )}
-          </div>
-
-          {/* Category Filter Tabs */}
-          {skillGroups.length > 1 && (
-            <motion.div variants={staggerItem} className="flex flex-wrap gap-2.5 sm:gap-3 mb-7 sm:mb-8">
-              <button
-                type="button"
-                onClick={() => setActiveSkillCategory("All")}
-                className={`${BTN_PRESS} gap-1.5 px-3 py-1.5 sm:px-3.5 font-mono text-[11px] sm:text-xs ${
-                  activeSkillCategory === "All"
-                    ? "bg-pine-400 text-coal-950"
-                    : "bg-coal-900 text-bone border-2 border-coal-600"
-                }`}
-              >
-                All <span className="opacity-70">({skills.length})</span>
-              </button>
-              {skillGroups.map((group) => {
-                const isActive = activeSkillCategory === group.label;
-                return (
-                  <button
-                    key={group.label}
-                    type="button"
-                    onClick={() => setActiveSkillCategory(group.label)}
-                    className={`${BTN_PRESS} gap-1.5 px-3 py-1.5 sm:px-3.5 font-mono text-[11px] sm:text-xs ${
-                      isActive
-                        ? "bg-pine-400 text-coal-950"
-                        : "bg-coal-900 text-bone border-2 border-coal-600"
-                    }`}
-                  >
-                    {group.label} <span className="opacity-70">({group.skills.length})</span>
-                  </button>
-                );
-              })}
-            </motion.div>
-          )}
+          <motion.p variants={staggerItem} className="font-mono text-xs font-medium text-pine-400 mb-2 sm:mb-3">// skills</motion.p>
+          <motion.h2 variants={staggerItem} className="font-display font-bold text-xl sm:text-2xl text-bone mb-7 sm:mb-8 tracking-tight">
+            Tools I use on a daily basis
+          </motion.h2>
 
           {isLoading ? (
             <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-x-3 gap-y-6 sm:gap-x-4 sm:gap-y-8 pt-2">
@@ -411,29 +359,24 @@ export default function Home() {
           ) : skills.length === 0 ? (
             <p className="text-mist text-sm">No skills added yet.</p>
           ) : (
-            <motion.div layout className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-x-3 gap-y-6 sm:gap-x-4 sm:gap-y-8 pt-2">
-              <AnimatePresence mode="popLayout">
-                {filteredSkills.map((skill) => (
-                  <motion.div
-                    key={skill.id}
-                    layout
-                    initial={{ opacity: 0, scale: 0.9 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    exit={{ opacity: 0, scale: 0.85 }}
-                    whileHover={{ y: -4, scale: 1.05 }}
-                    transition={{ duration: 0.2, ease: EASE }}
-                    className="group flex flex-col items-center text-center gap-2 sm:gap-2.5 cursor-default min-w-0"
-                  >
-                    <Icon
-                      icon={skill.icon || "solar:widget-2-bold-duotone"}
-                      className="text-3xl sm:text-5xl text-pine-400 group-hover:drop-shadow-[0_0_12px_rgba(63,187,125,0.35)] transition-all duration-200"
-                    />
-                    <p className="text-xs sm:text-sm font-medium text-mist group-hover:text-bone transition-colors truncate max-w-full">
-                      {skill.name}
-                    </p>
-                  </motion.div>
-                ))}
-              </AnimatePresence>
+            <motion.div variants={stagger} className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-x-3 gap-y-6 sm:gap-x-4 sm:gap-y-8 pt-2">
+              {skills.map((skill) => (
+                <motion.div
+                  key={skill.id}
+                  variants={staggerItem}
+                  whileHover={{ scale: 1.05, y: -4 }}
+                  transition={{ duration: 0.2, ease: EASE }}
+                  className="group flex flex-col items-center text-center gap-2 sm:gap-2.5 cursor-default min-w-0"
+                >
+                  <Icon
+                    icon={skill.icon || "solar:widget-2-bold-duotone"}
+                    className="text-3xl sm:text-5xl text-pine-400 group-hover:drop-shadow-[0_0_12px_rgba(63,187,125,0.35)] transition-all duration-200"
+                  />
+                  <p className="text-xs sm:text-sm font-medium text-mist group-hover:text-bone transition-colors truncate max-w-full">
+                    {skill.name}
+                  </p>
+                </motion.div>
+              ))}
             </motion.div>
           )}
         </RevealSection>
@@ -647,61 +590,64 @@ export default function Home() {
             </div>
 
             <motion.div variants={stagger} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
-              {services.map((srv, idx) => (
-                <motion.div
-                  key={srv.id}
-                  variants={staggerItem}
-                  whileHover={{ y: -5 }}
-                  transition={{ duration: 0.2, ease: EASE }}
-                  className="group relative bg-coal-900 border-2 border-coal-700 hover:border-pine-400 shadow-[4px_4px_0px_#000000] hover:shadow-[4px_4px_0px_#1F7A4C] flex flex-col transition-all duration-200 overflow-hidden"
-                >
-                  {/* Top accent strip */}
-                  <div className="h-1 w-full bg-coal-800 group-hover:bg-pine-400 transition-colors duration-200" />
+              {(() => {
+                const serviceIcons = resolveUniqueServiceIcons(services);
+                return services.map((srv, idx) => (
+                  <motion.div
+                    key={srv.id}
+                    variants={staggerItem}
+                    whileHover={{ y: -5 }}
+                    transition={{ duration: 0.2, ease: EASE }}
+                    className="group relative bg-coal-900 border-2 border-coal-700 hover:border-pine-400 shadow-[4px_4px_0px_#000000] hover:shadow-[4px_4px_0px_#1F7A4C] flex flex-col transition-all duration-200 overflow-hidden"
+                  >
+                    {/* Top accent strip */}
+                    <div className="h-1 w-full bg-coal-800 group-hover:bg-pine-400 transition-colors duration-200" />
 
-                  <div className="p-5 sm:p-6 flex flex-col flex-1 gap-5">
-                    {/* Top row: icon + index stamp */}
-                    <div className="flex items-start justify-between">
-                      <div className="w-12 h-12 rounded-sm flex items-center justify-center bg-coal-950 border-2 border-coal-700 group-hover:border-pine-400 group-hover:bg-pine-950/40 text-pine-400 group-hover:text-pine-300 shadow-[2px_2px_0px_#000000] transition-all duration-200">
-                        <Icon icon={srv.icon || "solar:widget-bold-duotone"} className="text-2xl group-hover:scale-110 transition-transform duration-200" />
+                    <div className="p-5 sm:p-6 flex flex-col flex-1 gap-5">
+                      {/* Top row: icon + index stamp */}
+                      <div className="flex items-start justify-between">
+                        <div className="w-12 h-12 rounded-sm flex items-center justify-center bg-coal-950 border-2 border-coal-700 group-hover:border-pine-400 group-hover:bg-pine-950/40 text-pine-400 group-hover:text-pine-300 shadow-[2px_2px_0px_#000000] transition-all duration-200">
+                          <Icon icon={serviceIcons[idx]} className="text-2xl group-hover:scale-110 transition-transform duration-200" />
+                        </div>
+                        <span className="font-mono text-[11px] font-bold px-2 py-0.5 bg-coal-950 border border-coal-800 text-coal-500 group-hover:text-pine-400 group-hover:border-pine-800/70 transition-colors">
+                          {String(idx + 1).padStart(2, "0")}
+                        </span>
                       </div>
-                      <span className="font-mono text-[11px] font-bold px-2 py-0.5 bg-coal-950 border border-coal-800 text-coal-500 group-hover:text-pine-400 group-hover:border-pine-800/70 transition-colors">
-                        {String(idx + 1).padStart(2, "0")}
-                      </span>
-                    </div>
 
-                    {/* Content */}
-                    <div className="flex flex-col gap-2 flex-1">
-                      <h3 className="font-display font-bold text-base sm:text-lg text-bone group-hover:text-pine-300 transition-colors leading-snug">
-                        {srv.title}
-                      </h3>
-                      <p className="text-xs sm:text-sm text-mist leading-relaxed">
-                        {srv.description}
-                      </p>
-                    </div>
+                      {/* Content */}
+                      <div className="flex flex-col gap-2 flex-1">
+                        <h3 className="font-display font-bold text-base sm:text-lg text-bone group-hover:text-pine-300 transition-colors leading-snug">
+                          {srv.title}
+                        </h3>
+                        <p className="text-xs sm:text-sm text-mist leading-relaxed">
+                          {srv.description}
+                        </p>
+                      </div>
 
-                    {/* Bottom: price badge + inquire CTA */}
-                    <div className="mt-auto pt-4 border-t border-coal-800 flex flex-wrap items-center justify-between gap-3">
-                      {srv.price ? (
-                        <span className="font-mono text-xs font-semibold text-pine-300 bg-pine-950/80 border border-pine-800/70 px-2.5 py-1">
-                          {srv.price}
-                        </span>
-                      ) : (
-                        <span className="font-mono text-[11px] text-coal-500">
-                          Custom quote
-                        </span>
-                      )}
+                      {/* Bottom: price badge + inquire CTA */}
+                      <div className="mt-auto pt-4 border-t border-coal-800 flex flex-wrap items-center justify-between gap-3">
+                        {srv.price ? (
+                          <span className="font-mono text-xs font-semibold text-pine-300 bg-pine-950/80 border border-pine-800/70 px-2.5 py-1">
+                            {srv.price}
+                          </span>
+                        ) : (
+                          <span className="font-mono text-[11px] text-coal-500">
+                            Custom quote
+                          </span>
+                        )}
 
-                      <a
-                        href={`mailto:${profile?.email || "hello@example.com"}?subject=${encodeURIComponent(`Service Inquiry: ${srv.title}`)}`}
-                        className={`${BTN_PRESS} gap-1.5 bg-pine-400 text-coal-950 text-xs px-3.5 py-1.5`}
-                      >
-                        Inquire
-                        <Icon icon="solar:arrow-right-linear" className="text-sm" />
-                      </a>
+                        <a
+                          href={`mailto:${profile?.email || "hello@example.com"}?subject=${encodeURIComponent(`Service Inquiry: ${srv.title}`)}`}
+                          className={`${BTN_PRESS} gap-1.5 bg-pine-400 text-coal-950 text-xs px-3.5 py-1.5`}
+                        >
+                          Inquire
+                          <Icon icon="solar:arrow-right-linear" className="text-sm" />
+                        </a>
+                      </div>
                     </div>
-                  </div>
-                </motion.div>
-              ))}
+                  </motion.div>
+                ));
+              })()}
             </motion.div>
           </RevealSection>
         </section>

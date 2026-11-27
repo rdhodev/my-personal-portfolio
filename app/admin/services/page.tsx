@@ -3,6 +3,7 @@
 import { Icon } from "@iconify/react";
 import { useState, useEffect } from "react";
 import { createClient } from "@/utils/supabase/client";
+import { SERVICE_ICON_OPTIONS, inferServiceIcon, resolveServiceIcon, resolveUniqueServiceIcons } from "@/utils/service-icon";
 
 interface Service {
   id: string;
@@ -12,17 +13,7 @@ interface Service {
   icon: string;
 }
 
-const ICON_OPTIONS = [
-  "solar:code-2-bold-duotone",
-  "solar:palette-bold-duotone",
-  "solar:widget-4-bold-duotone",
-  "solar:smartphone-bold-duotone",
-  "solar:server-bold-duotone",
-  "solar:cart-large-4-bold-duotone",
-  "solar:graph-up-bold-duotone",
-];
-
-const BLANK: Omit<Service, "id"> = { title: "", description: "", price: "", icon: ICON_OPTIONS[0] };
+const BLANK: Omit<Service, "id"> = { title: "", description: "", price: "", icon: SERVICE_ICON_OPTIONS[0] };
 
 export default function AdminServicesPage() {
   const supabase = createClient();
@@ -33,6 +24,7 @@ export default function AdminServicesPage() {
   });
   const [saving, setSaving] = useState(false);
   const [deleting, setDeleting] = useState<string | null>(null);
+  const [iconManuallyPicked, setIconManuallyPicked] = useState(false);
   const [toast, setToast] = useState<{ type: "success" | "error"; message: string } | null>(null);
 
   const showToast = (type: "success" | "error", message: string) => {
@@ -49,12 +41,24 @@ export default function AdminServicesPage() {
 
   useEffect(() => { fetchServices(); }, []);
 
-  const openAdd = () => setModal({ open: true, mode: "add", data: { ...BLANK } });
-  const openEdit = (srv: Service) => setModal({ open: true, mode: "edit", data: { ...srv } });
+  const openAdd = () => {
+    setIconManuallyPicked(false);
+    setModal({ open: true, mode: "add", data: { ...BLANK } });
+  };
+  const openEdit = (srv: Service) => {
+    setIconManuallyPicked(true);
+    setModal({ open: true, mode: "edit", data: { ...srv, icon: resolveServiceIcon(srv) } });
+  };
   const closeModal = () => setModal((prev) => ({ ...prev, open: false }));
 
   const setField = <K extends keyof typeof modal.data>(key: K, value: typeof modal.data[K]) =>
-    setModal((p) => ({ ...p, data: { ...p.data, [key]: value } }));
+    setModal((p) => {
+      const next = { ...p.data, [key]: value };
+      if (!iconManuallyPicked && (key === "title" || key === "description")) {
+        next.icon = inferServiceIcon(next.title, next.description);
+      }
+      return { ...p, data: next };
+    });
 
   const handleSave = async () => {
     if (!modal.data.title.trim()) return;
@@ -111,12 +115,14 @@ export default function AdminServicesPage() {
         </div>
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-          {services.map((srv) => (
-            <div key={srv.id} className="bg-coal-900 border border-coal-800 rounded-2xl shadow-soft p-5 space-y-4">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-coal-800 flex items-center justify-center text-pine-400">
-                  <Icon icon={srv.icon} className="text-xl" />
-                </div>
+          {(() => {
+            const serviceIcons = resolveUniqueServiceIcons(services);
+            return services.map((srv, idx) => (
+              <div key={srv.id} className="bg-coal-900 border border-coal-800 rounded-2xl shadow-soft p-5 space-y-4">
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 rounded-xl bg-coal-800 flex items-center justify-center text-pine-400">
+                    <Icon icon={serviceIcons[idx]} className="text-xl" />
+                  </div>
                 <div>
                   <h3 className="font-semibold text-bone text-sm">{srv.title}</h3>
                   <p className="text-[11px] text-pine-400 mt-0.5">{srv.price}</p>
@@ -131,8 +137,9 @@ export default function AdminServicesPage() {
                   {deleting === srv.id ? <Icon icon="solar:refresh-bold" className="animate-spin" /> : <Icon icon="solar:trash-bin-trash-linear" />} Delete
                 </button>
               </div>
-            </div>
-          ))}
+              </div>
+            ));
+          })()}
         </div>
       )}
 
@@ -163,14 +170,49 @@ export default function AdminServicesPage() {
                   className="w-full px-3 py-2.5 rounded-xl border border-coal-700 bg-coal-950 text-bone text-sm focus:outline-none focus:ring-2 focus:ring-pine-500/20 focus:border-pine-500" />
               </div>
               <div>
-                <label className="block text-xs font-medium text-mist mb-1.5">Icon</label>
-                <div className="grid grid-cols-7 gap-2">
-                  {ICON_OPTIONS.map((ico) => (
-                    <button type="button" key={ico} onClick={() => setField("icon", ico)}
-                      className={`w-9 h-9 rounded-lg flex items-center justify-center transition ${modal.data.icon === ico ? "bg-pine-900 border border-pine-700 text-pine-400" : "bg-coal-800 border border-coal-700 text-mist hover:text-pine-400"}`}>
+                <div className="flex items-center justify-between mb-1.5">
+                  <label className="block text-xs font-medium text-mist">Icon (auto-matched &amp; customizable)</label>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setIconManuallyPicked(false);
+                      setModal((p) => ({ ...p, data: { ...p.data, icon: inferServiceIcon(p.data.title, p.data.description) } }));
+                    }}
+                    className="text-[11px] text-pine-400 hover:text-pine-300 transition"
+                  >
+                    Auto match
+                  </button>
+                </div>
+                <div className="grid grid-cols-7 gap-2 mb-2.5">
+                  {SERVICE_ICON_OPTIONS.map((ico) => (
+                    <button
+                      type="button"
+                      key={ico}
+                      onClick={() => {
+                        setIconManuallyPicked(true);
+                        setField("icon", ico);
+                      }}
+                      title={ico}
+                      className={`w-9 h-9 rounded-lg flex items-center justify-center transition ${modal.data.icon === ico ? "bg-pine-900 border border-pine-500 text-pine-400" : "bg-coal-800 border border-coal-700 text-mist hover:text-pine-400"}`}
+                    >
                       <Icon icon={ico} className="text-lg" />
                     </button>
                   ))}
+                </div>
+                <div className="flex items-center gap-2.5">
+                  <input
+                    type="text"
+                    placeholder="Or enter Iconify ID (e.g. solar:rocket-2-bold-duotone)"
+                    value={modal.data.icon}
+                    onChange={(e) => {
+                      setIconManuallyPicked(true);
+                      setField("icon", e.target.value);
+                    }}
+                    className="flex-1 px-3 py-2 rounded-xl border border-coal-700 bg-coal-950 text-bone text-xs focus:outline-none focus:ring-2 focus:ring-pine-500/20 focus:border-pine-500"
+                  />
+                  <div className="w-9 h-9 rounded-lg bg-coal-800 border border-coal-700 flex items-center justify-center text-pine-400 shrink-0">
+                    <Icon icon={modal.data.icon || "solar:widget-5-bold-duotone"} className="text-lg" />
+                  </div>
                 </div>
               </div>
             </div>
