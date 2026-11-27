@@ -3,9 +3,14 @@
 import Link from "next/link";
 import Image from "next/image";
 import { Icon } from "@iconify/react";
-import { motion, useInView } from "framer-motion";
+import { AnimatePresence, motion, useInView } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
 import { createClient } from "@/utils/supabase/client";
+
+// ─── Shared Button Styles ─────────────────────────────────────────────────────
+const BTN_PRESS = "inline-flex items-center justify-center font-bold shadow-[4px_4px_0px_#000000] hover:shadow-[2px_2px_0px_#000000] hover:translate-x-[2px] hover:translate-y-[2px] transition-all duration-150 active:shadow-none active:translate-x-1 active:translate-y-1 cursor-pointer";
+const BTN_PRIMARY = `${BTN_PRESS} gap-2 bg-pine-400 text-coal-950 text-xs sm:text-sm px-5 py-2.5`;
+const BTN_SECONDARY = `${BTN_PRESS} gap-2 bg-coal-900 text-bone text-xs sm:text-sm px-5 py-2.5 border-2 border-coal-600`;
 
 // ─── Animation Variants ───────────────────────────────────────────────────────
 const EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
@@ -68,7 +73,7 @@ interface Profile {
   role_tagline: string;
 }
 
-interface Skill { id: string; category: string; level: number; name: string; }
+interface Skill { id: string; category: string; icon: string | null; level: number; name: string; }
 interface Experience { id: string; company: string; description: string; is_current: boolean; period: string; role: string; }
 interface Certificate { id: string; color: string; date: string; issuer: string; title: string; }
 interface Service { id: string; description: string; icon: string; price: string; title: string; }
@@ -86,6 +91,7 @@ export default function Home() {
   const [services, setServices] = useState<Service[]>([]);
   const [projects, setProjects] = useState<Project[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [activeSkillCategory, setActiveSkillCategory] = useState<string>("All");
 
   useEffect(() => {
     async function fetchAll() {
@@ -114,6 +120,10 @@ export default function Home() {
     skills: skills.filter((s) => s.category === cat),
   })).filter((g) => g.skills.length > 0);
 
+  const filteredSkills = activeSkillCategory === "All"
+    ? skills
+    : skills.filter((s) => s.category === activeSkillCategory);
+
   const displayName = profile?.full_name ?? "Ridho";
   const displayHeroHeadline = profile?.hero_headline ?? "Building products that feel obvious to use.";
   const displayHeroBio = profile?.hero_bio ?? null;
@@ -134,7 +144,7 @@ export default function Home() {
         <div className="pointer-events-none absolute -bottom-16 -left-16 w-56 h-56 bg-coal-900/60 -rotate-6 border-2 border-coal-800 paper-cutout" />
         <div className="pointer-events-none absolute top-1/4 right-1/3 w-32 h-32 bg-pine-900/10 rotate-45 border border-pine-800/20 paper-cutout-sm" />
 
-        <div className="max-w-5xl mx-auto px-4 pt-10 sm:pt-14 pb-14 sm:pb-24 w-full flex flex-col-reverse lg:grid lg:grid-cols-2 gap-8 sm:gap-12 items-center relative z-10">
+        <div className="max-w-5xl mx-auto px-4 pt-8 sm:pt-14 pb-12 sm:pb-24 w-full flex flex-col-reverse lg:grid lg:grid-cols-2 gap-9 sm:gap-12 items-center relative z-10">
           {/* Text — layered paper card */}
           <motion.div
             ref={heroRef}
@@ -161,8 +171,8 @@ export default function Home() {
             <motion.div variants={fadeUp} custom={0.08} className="mb-3.5">
               {isLoading ? (
                 <div className="space-y-3 animate-pulse">
-                  <div className="h-8 sm:h-10 rounded bg-coal-800 w-72 sm:w-96" />
-                  <div className="h-8 sm:h-10 rounded bg-coal-800 w-56 sm:w-72" />
+                  <div className="h-8 sm:h-10 rounded bg-coal-800 w-64 sm:w-96 mx-auto lg:mx-0" />
+                  <div className="h-8 sm:h-10 rounded bg-coal-800 w-48 sm:w-72 mx-auto lg:mx-0" />
                 </div>
               ) : (
                 <h1 className="font-display font-bold text-2xl sm:text-3xl lg:text-4xl text-bone tracking-tight leading-snug">
@@ -178,7 +188,7 @@ export default function Home() {
               className="text-mist text-xs sm:text-sm max-w-md mx-auto lg:mx-0 mb-6 sm:mb-7 font-mono"
             >
               {isLoading ? (
-                <div className="space-y-2 animate-pulse">
+                <div className="space-y-2 animate-pulse flex flex-col items-center lg:items-start">
                   <div className="h-3 rounded bg-coal-800 w-full" />
                   <div className="h-3 rounded bg-coal-800 w-4/5" />
                   <div className="h-3 rounded bg-coal-800 w-3/5" />
@@ -191,26 +201,22 @@ export default function Home() {
             </motion.div>
 
             {/* CTA buttons — paper cutout buttons */}
-            <motion.div variants={fadeUp} custom={0.24} className="flex flex-col sm:flex-row items-stretch sm:items-center justify-center lg:justify-start gap-3 sm:gap-4 mb-8 sm:mb-10">
-              <a
-                href="#work"
-                className="inline-flex items-center justify-center gap-2 bg-pine-400 text-coal-950 text-xs sm:text-sm font-bold px-5 py-2.5 shadow-[4px_4px_0px_#000000] hover:shadow-[2px_2px_0px_#000000] hover:translate-x-[2px] hover:translate-y-[2px] transition-all duration-150 active:shadow-none active:translate-x-1 active:translate-y-1"
-              >
+            <motion.div variants={fadeUp} custom={0.24} className="flex flex-col sm:flex-row items-stretch sm:items-center justify-center lg:justify-start gap-3 sm:gap-4 mb-7 sm:mb-10">
+              <a href="#work" className={BTN_PRIMARY}>
                 View my work <Icon icon="solar:arrow-right-linear" />
               </a>
               <a
                 href={profile?.resume_url ?? "/api/download-cv"}
-                download={profile?.resume_url ? `CV_${displayName.replace(/\s+/g, "_")}.pdf` : "CV_Ridho_Hidayat.pdf"}
-                target={profile?.resume_url ? "_blank" : undefined}
+                target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-2 bg-coal-900 text-bone text-xs sm:text-sm font-bold px-5 py-2.5 border-2 border-coal-600 shadow-[4px_4px_0px_#000000] hover:shadow-[2px_2px_0px_#000000] hover:translate-x-[2px] hover:translate-y-[2px] transition-all duration-150 active:shadow-none active:translate-x-1 active:translate-y-1 cursor-pointer"
+                className={BTN_SECONDARY}
               >
                 <Icon icon="solar:download-minimalistic-bold" /> Download CV
               </a>
             </motion.div>
 
             {/* Social links — small paper tags */}
-            <motion.div variants={fadeUp} custom={0.32} className="flex items-center justify-center lg:justify-start gap-3 text-xs font-mono">
+            <motion.div variants={fadeUp} custom={0.32} className="flex flex-wrap items-center justify-center lg:justify-start gap-3 text-xs font-mono">
               {[
                 {
                   href: profile?.github_url || "https://github.com",
@@ -236,7 +242,7 @@ export default function Home() {
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label={social.label}
-                    className="group inline-flex items-center gap-1.5 px-3 py-1.5 bg-coal-900 border border-coal-700 text-mist hover:text-pine-300 hover:border-pine-500/60 hover:bg-coal-800 transition-all text-xs shadow-[3px_3px_0px_#000000] hover:shadow-[1px_1px_0px_#000000] hover:translate-x-[2px] hover:translate-y-[2px]"
+                    className={`group ${BTN_PRESS} gap-1.5 px-3 py-1.5 bg-coal-900 border-2 border-coal-600 text-bone hover:text-pine-300 text-xs`}
                     title={social.label}
                     style={{ rotate: `${i % 2 === 0 ? "1" : "-1"}deg` }}
                   >
@@ -288,7 +294,7 @@ export default function Home() {
           <motion.p variants={staggerItem} className="font-mono text-xs font-medium text-pine-400 mb-3">
             // about
           </motion.p>
-          <div className="grid grid-cols-1 lg:grid-cols-5 gap-10 items-start">
+          <div className="grid grid-cols-1 lg:grid-cols-5 gap-8 lg:gap-10 items-start">
             <div className="lg:col-span-3">
               <motion.h2 variants={staggerItem} className="font-display font-bold text-xl sm:text-2xl text-bone mb-3 tracking-tight">
                 A little about me
@@ -315,7 +321,7 @@ export default function Home() {
               </motion.div>
             </div>
 
-            <div className="lg:col-span-2 grid grid-cols-2 gap-4">
+            <div className="lg:col-span-2 grid grid-cols-2 gap-3 sm:gap-4">
               {[
                 { highlight: false, icon: "solar:gallery-wide-bold-duotone", label: "Projects", value: String(projects.length || "—") },
                 { highlight: false, icon: "solar:diploma-verified-bold-duotone", label: "Certificates", value: String(certificates.length || "—") },
@@ -325,15 +331,15 @@ export default function Home() {
                 <motion.div
                   key={i}
                   variants={staggerItem}
-                  className="rounded-sm p-4 border-2 transition-transform hover:-translate-y-1"
+                  className="rounded-sm p-3.5 sm:p-4 border-2 transition-transform hover:-translate-y-1 min-w-0"
                   style={{
                     background: stat.highlight ? "#0D2B1C" : "#0A0D0B",
                     borderColor: stat.highlight ? "#3FBB7D" : "#212922",
                     boxShadow: stat.highlight ? "4px 4px 0px #1F7A4C" : "4px 4px 0px #000000",
                   }}
                 >
-                  <Icon icon={stat.icon} className={`text-2xl mb-1 ${stat.highlight ? "text-pine-300" : "text-pine-400"}`} />
-                  <p className="font-bold font-mono text-xl text-bone">{stat.value}</p>
+                  <Icon icon={stat.icon} className={`text-xl sm:text-2xl mb-1 ${stat.highlight ? "text-pine-300" : "text-pine-400"}`} />
+                  <p className="font-bold font-mono text-base sm:text-xl text-bone truncate">{stat.value}</p>
                   <p className="text-[11px] font-mono text-mist">{stat.label}</p>
                 </motion.div>
               ))}
@@ -343,26 +349,91 @@ export default function Home() {
       </section>
 
       {/* ── SKILLS ───────────────────────────────────────────────────────── */}
-      <section id="skills" className="max-w-5xl mx-auto px-4 py-20 md:py-28">
+      <section id="skills" className="max-w-5xl mx-auto px-4 py-14 sm:py-20 md:py-28">
         <RevealSection>
-          <motion.p variants={staggerItem} className="font-mono text-xs font-medium text-pine-400 mb-3">// skills</motion.p>
-          <motion.h2 variants={staggerItem} className="font-display font-bold text-xl sm:text-2xl text-bone mb-8 tracking-tight">
-            Tools I use on a daily basis
-          </motion.h2>
-          {skillGroups.length === 0 ? (
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-2 sm:gap-4 mb-6 sm:mb-8">
+            <div>
+              <motion.p variants={staggerItem} className="font-mono text-xs font-medium text-pine-400 mb-2 sm:mb-3">// skills</motion.p>
+              <motion.h2 variants={staggerItem} className="font-display font-bold text-xl sm:text-2xl text-bone tracking-tight">
+                Tools I use on a daily basis
+              </motion.h2>
+            </div>
+            {skills.length > 0 && (
+              <motion.p variants={staggerItem} className="font-mono text-xs text-mist">
+                {filteredSkills.length} {filteredSkills.length === 1 ? "tool" : "tools"} {activeSkillCategory !== "All" ? `in ${activeSkillCategory}` : "total"}
+              </motion.p>
+            )}
+          </div>
+
+          {/* Category Filter Tabs */}
+          {skillGroups.length > 1 && (
+            <motion.div variants={staggerItem} className="flex flex-wrap gap-2.5 sm:gap-3 mb-7 sm:mb-8">
+              <button
+                type="button"
+                onClick={() => setActiveSkillCategory("All")}
+                className={`${BTN_PRESS} gap-1.5 px-3 py-1.5 sm:px-3.5 font-mono text-[11px] sm:text-xs ${
+                  activeSkillCategory === "All"
+                    ? "bg-pine-400 text-coal-950"
+                    : "bg-coal-900 text-bone border-2 border-coal-600"
+                }`}
+              >
+                All <span className="opacity-70">({skills.length})</span>
+              </button>
+              {skillGroups.map((group) => {
+                const isActive = activeSkillCategory === group.label;
+                return (
+                  <button
+                    key={group.label}
+                    type="button"
+                    onClick={() => setActiveSkillCategory(group.label)}
+                    className={`${BTN_PRESS} gap-1.5 px-3 py-1.5 sm:px-3.5 font-mono text-[11px] sm:text-xs ${
+                      isActive
+                        ? "bg-pine-400 text-coal-950"
+                        : "bg-coal-900 text-bone border-2 border-coal-600"
+                    }`}
+                  >
+                    {group.label} <span className="opacity-70">({group.skills.length})</span>
+                  </button>
+                );
+              })}
+            </motion.div>
+          )}
+
+          {isLoading ? (
+            <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-x-3 gap-y-6 sm:gap-x-4 sm:gap-y-8 pt-2">
+              {Array.from({ length: 12 }).map((_, i) => (
+                <div key={i} className="animate-pulse flex flex-col items-center gap-2.5">
+                  <div className="w-9 h-9 sm:w-10 sm:h-10 bg-coal-800/70 rounded" />
+                  <div className="w-12 sm:w-14 h-3 bg-coal-800/70 rounded" />
+                </div>
+              ))}
+            </div>
+          ) : skills.length === 0 ? (
             <p className="text-mist text-sm">No skills added yet.</p>
           ) : (
-            <motion.div variants={stagger} className="grid grid-cols-1 md:grid-cols-3 gap-8">
-              {skillGroups.map((group) => (
-                <motion.div key={group.label} variants={staggerItem}>
-                  <p className="font-mono text-[11px] uppercase tracking-wider text-mist mb-5">{group.label}</p>
-                  <div className="space-y-5">
-                    {group.skills.map((skill) => (
-                      <SkillBar key={skill.id} name={skill.name} level={skill.level} />
-                    ))}
-                  </div>
-                </motion.div>
-              ))}
+            <motion.div layout className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-x-3 gap-y-6 sm:gap-x-4 sm:gap-y-8 pt-2">
+              <AnimatePresence mode="popLayout">
+                {filteredSkills.map((skill) => (
+                  <motion.div
+                    key={skill.id}
+                    layout
+                    initial={{ opacity: 0, scale: 0.9 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    exit={{ opacity: 0, scale: 0.85 }}
+                    whileHover={{ y: -4, scale: 1.05 }}
+                    transition={{ duration: 0.2, ease: EASE }}
+                    className="group flex flex-col items-center text-center gap-2 sm:gap-2.5 cursor-default min-w-0"
+                  >
+                    <Icon
+                      icon={skill.icon || "solar:widget-2-bold-duotone"}
+                      className="text-3xl sm:text-5xl text-pine-400 group-hover:drop-shadow-[0_0_12px_rgba(63,187,125,0.35)] transition-all duration-200"
+                    />
+                    <p className="text-xs sm:text-sm font-medium text-mist group-hover:text-bone transition-colors truncate max-w-full">
+                      {skill.name}
+                    </p>
+                  </motion.div>
+                ))}
+              </AnimatePresence>
             </motion.div>
           )}
         </RevealSection>
@@ -370,7 +441,7 @@ export default function Home() {
 
       {/* ── EXPERIENCE ───────────────────────────────────────────────────── */}
       {experiences.length > 0 && (
-        <section id="experience" className="max-w-5xl mx-auto px-4 py-12 md:py-16">
+        <section id="experience" className="max-w-5xl mx-auto px-4 py-14 sm:py-16 md:py-20">
           <RevealSection>
             <motion.p variants={staggerItem} className="font-mono text-xs font-medium text-pine-400 mb-3">// experience</motion.p>
             <motion.h2 variants={staggerItem} className="font-display font-bold text-xl sm:text-2xl text-bone mb-8 tracking-tight">
@@ -380,7 +451,7 @@ export default function Home() {
               {/* Timeline vertical line: centered exactly at left-3 (12px), dot center at 12px */}
               <div className="absolute left-[11px] top-2 bottom-2 w-0.5 bg-coal-700" />
               {experiences.map((exp) => (
-                <motion.div key={exp.id} variants={staggerItem} className="relative mb-10 last:mb-0">
+                <motion.div key={exp.id} variants={staggerItem} className="relative mb-8 sm:mb-10 last:mb-0">
                   {/* Timeline dot: 10x10px, centered on the line (left: 7px = 12px - 5px) */}
                   <div
                     className="absolute left-[-25px] top-2.5 w-2.5 h-2.5 rounded-full"
@@ -391,10 +462,10 @@ export default function Home() {
                         : "0 0 0 4px #050705, 0 0 0 5px #212922",
                     }}
                   />
-                  <span className="font-mono text-xs text-mist">{exp.period}</span>
-                  <h3 className="font-display font-semibold text-lg text-bone mt-1">{exp.role}</h3>
-                  <p className="text-sm text-pine-400/90 font-medium mb-2">{exp.company}</p>
-                  <p className="text-sm text-mist leading-relaxed">{exp.description}</p>
+                  <span className="font-mono text-[11px] sm:text-xs text-mist">{exp.period}</span>
+                  <h3 className="font-display font-semibold text-base sm:text-lg text-bone mt-1">{exp.role}</h3>
+                  <p className="text-xs sm:text-sm text-pine-400/90 font-medium mb-2">{exp.company}</p>
+                  <p className="text-xs sm:text-sm text-mist leading-relaxed">{exp.description}</p>
                 </motion.div>
               ))}
             </div>
@@ -404,13 +475,13 @@ export default function Home() {
 
       {/* ── WORK / PROJECTS ──────────────────────────────────────────────── */}
       {projects.length > 0 && (
-        <section id="work" className="max-w-5xl mx-auto px-4  py-20 md:py-28">
+        <section id="work" className="max-w-5xl mx-auto px-4 py-14 sm:py-20 md:py-28">
           <RevealSection>
             <motion.p variants={staggerItem} className="font-mono text-xs font-medium text-pine-400 mb-3">// recent work</motion.p>
             <motion.h2 variants={staggerItem} className="font-display font-bold text-xl sm:text-2xl text-bone mb-8 tracking-tight">
               Selected projects
             </motion.h2>
-            <motion.div variants={stagger} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
+            <motion.div variants={stagger} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-7 sm:gap-8">
               {projects.slice(0, 6).map((proj) => (
                 <motion.a
                   key={proj.id}
@@ -465,11 +536,12 @@ export default function Home() {
                   )}
 
                   {/* Links */}
-                  <div className="flex items-center gap-2 pt-3 border-t border-coal-800">
+                  <div className="flex items-center gap-2.5 pt-3 border-t border-coal-800">
                     {proj.demo_url ? (
                       <button
+                        type="button"
                         onClick={(e) => { e.preventDefault(); window.open(proj.demo_url!, "_blank"); }}
-                        className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-pine-400 bg-pine-900/30 hover:bg-pine-900/60 border border-pine-800/60 hover:border-pine-600 px-2.5 py-1 transition cursor-pointer rounded-sm"
+                        className={`${BTN_PRESS} gap-1.5 bg-pine-400 text-coal-950 text-[11px] px-3 py-1.5`}
                       >
                         <Icon icon="solar:global-linear" /> Live Demo
                       </button>
@@ -478,8 +550,9 @@ export default function Home() {
                     )}
                     {proj.github_url && (
                       <button
+                        type="button"
                         onClick={(e) => { e.preventDefault(); window.open(proj.github_url!, "_blank"); }}
-                        className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-mist hover:text-bone bg-coal-800/50 hover:bg-coal-700/60 border border-coal-700 hover:border-coal-500 px-2.5 py-1 transition cursor-pointer rounded-sm ml-auto"
+                        className={`${BTN_PRESS} gap-1.5 bg-coal-900 text-bone text-[11px] px-3 py-1.5 border-2 border-coal-600 ml-auto`}
                       >
                         <Icon icon="mdi:github" className="text-sm" /> GitHub
                       </button>
@@ -491,10 +564,7 @@ export default function Home() {
 
             {projects.length > 6 && (
               <motion.div variants={staggerItem} className="flex justify-center mt-12">
-                <Link
-                  href="/projects"
-                  className="inline-flex items-center gap-2 border border-coal-700 hover:border-pine-500/60 bg-coal-900 text-bone hover:text-pine-400 text-sm font-semibold px-6 py-2.5 rounded-sm transition duration-300"
-                >
+                <Link href="/projects" className={BTN_SECONDARY}>
                   View All Projects <Icon icon="solar:arrow-right-linear" />
                 </Link>
               </motion.div>
@@ -520,10 +590,10 @@ export default function Home() {
                   variants={staggerItem}
                   whileHover={{ x: 4 }}
                   transition={{ duration: 0.2 }}
-                  className="group flex items-center gap-4 py-4 sm:py-5 cursor-default"
+                  className="group flex items-center gap-3 sm:gap-4 py-3.5 sm:py-5 cursor-default"
                 >
                   {/* Index */}
-                  <span className="font-mono text-[11px] text-coal-600 w-5 shrink-0 group-hover:text-pine-500 transition-colors">
+                  <span className="hidden sm:block font-mono text-[11px] text-coal-600 w-5 shrink-0 group-hover:text-pine-500 transition-colors">
                     {String(idx + 1).padStart(2, "0")}
                   </span>
 
@@ -534,17 +604,17 @@ export default function Home() {
 
                   {/* Title + issuer */}
                   <div className="flex-1 min-w-0">
-                    <p className="font-medium text-bone text-sm truncate group-hover:text-pine-300 transition-colors">{cert.title}</p>
-                    <p className="text-xs text-mist mt-0.5 truncate">{cert.issuer}</p>
+                    <p className="font-medium text-bone text-xs sm:text-sm truncate group-hover:text-pine-300 transition-colors">{cert.title}</p>
+                    <p className="text-[11px] sm:text-xs text-mist mt-0.5 truncate">{cert.issuer}</p>
                   </div>
 
                   {/* Date — pushed to right */}
-                  <span className="font-mono text-[11px] text-coal-500 shrink-0 ml-auto">{cert.date}</span>
+                  <span className="font-mono text-[10px] sm:text-[11px] text-coal-500 shrink-0 ml-auto">{cert.date}</span>
 
                   {/* Arrow hint */}
                   <Icon
                     icon="solar:arrow-right-linear"
-                    className="text-coal-700 group-hover:text-pine-400 text-base shrink-0 transition-colors"
+                    className="hidden sm:block text-coal-700 group-hover:text-pine-400 text-base shrink-0 transition-colors"
                   />
                 </motion.div>
               ))}
@@ -562,46 +632,74 @@ export default function Home() {
               <motion.h2 variants={staggerItem} className="font-display font-bold text-xl sm:text-2xl text-bone tracking-tight">
                 How I can help you
               </motion.h2>
-              <motion.p variants={staggerItem} className="text-xs text-mist font-mono">
-                Available for freelance &amp; contracts
-              </motion.p>
+              <motion.div
+                variants={staggerItem}
+                className="inline-flex items-center gap-2 px-3 py-1.5 bg-coal-900 border border-coal-700 shadow-[2px_2px_0px_#000000] w-fit"
+              >
+                <span className="relative flex h-2 w-2">
+                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-pine-400 opacity-75" />
+                  <span className="relative inline-flex rounded-full h-2 w-2 bg-pine-400" />
+                </span>
+                <span className="text-[11px] text-mist font-mono">
+                  Available for freelance &amp; contracts
+                </span>
+              </motion.div>
             </div>
-            <motion.div variants={stagger} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+
+            <motion.div variants={stagger} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
               {services.map((srv, idx) => (
                 <motion.div
                   key={srv.id}
                   variants={staggerItem}
-                  whileHover={{ y: -4 }}
-                  transition={{ duration: 0.2 }}
-                  className="group relative rounded-sm p-5 flex flex-col gap-4 border border-coal-800 hover:border-pine-500/50 transition-all duration-300"
-                  style={{ background: "#080a09" }}
+                  whileHover={{ y: -5 }}
+                  transition={{ duration: 0.2, ease: EASE }}
+                  className="group relative bg-coal-900 border-2 border-coal-700 hover:border-pine-400 shadow-[4px_4px_0px_#000000] hover:shadow-[4px_4px_0px_#1F7A4C] flex flex-col transition-all duration-200 overflow-hidden"
                 >
-                  {/* Top row: icon + index */}
-                  <div className="flex items-start justify-between">
-                    <div className="w-10 h-10 rounded-sm flex items-center justify-center bg-coal-900 border border-coal-700 text-pine-400 group-hover:border-pine-500/60 group-hover:text-pine-300 transition-all duration-300">
-                      <Icon icon={srv.icon || "solar:widget-bold-duotone"} className="text-xl" />
-                    </div>
-                    <span className="font-mono text-[10px] font-semibold text-coal-600 group-hover:text-pine-500/70 transition-colors pt-1">
-                      {String(idx + 1).padStart(2, "0")}
-                    </span>
-                  </div>
+                  {/* Top accent strip */}
+                  <div className="h-1 w-full bg-coal-800 group-hover:bg-pine-400 transition-colors duration-200" />
 
-                  {/* Content */}
-                  <div className="flex flex-col gap-1.5">
-                    <h3 className="font-semibold text-sm text-bone group-hover:text-pine-300 transition-colors leading-snug">
-                      {srv.title}
-                    </h3>
-                    <p className="text-xs text-mist leading-relaxed">
-                      {srv.description}
-                    </p>
-                  </div>
-
-                  {/* Bottom: price tag */}
-                  {srv.price && (
-                    <div className="mt-auto pt-3 border-t border-coal-800/80">
-                      <span className="font-mono text-[11px] text-pine-400 font-medium">{srv.price}</span>
+                  <div className="p-5 sm:p-6 flex flex-col flex-1 gap-5">
+                    {/* Top row: icon + index stamp */}
+                    <div className="flex items-start justify-between">
+                      <div className="w-12 h-12 rounded-sm flex items-center justify-center bg-coal-950 border-2 border-coal-700 group-hover:border-pine-400 group-hover:bg-pine-950/40 text-pine-400 group-hover:text-pine-300 shadow-[2px_2px_0px_#000000] transition-all duration-200">
+                        <Icon icon={srv.icon || "solar:widget-bold-duotone"} className="text-2xl group-hover:scale-110 transition-transform duration-200" />
+                      </div>
+                      <span className="font-mono text-[11px] font-bold px-2 py-0.5 bg-coal-950 border border-coal-800 text-coal-500 group-hover:text-pine-400 group-hover:border-pine-800/70 transition-colors">
+                        {String(idx + 1).padStart(2, "0")}
+                      </span>
                     </div>
-                  )}
+
+                    {/* Content */}
+                    <div className="flex flex-col gap-2 flex-1">
+                      <h3 className="font-display font-bold text-base sm:text-lg text-bone group-hover:text-pine-300 transition-colors leading-snug">
+                        {srv.title}
+                      </h3>
+                      <p className="text-xs sm:text-sm text-mist leading-relaxed">
+                        {srv.description}
+                      </p>
+                    </div>
+
+                    {/* Bottom: price badge + inquire CTA */}
+                    <div className="mt-auto pt-4 border-t border-coal-800 flex flex-wrap items-center justify-between gap-3">
+                      {srv.price ? (
+                        <span className="font-mono text-xs font-semibold text-pine-300 bg-pine-950/80 border border-pine-800/70 px-2.5 py-1">
+                          {srv.price}
+                        </span>
+                      ) : (
+                        <span className="font-mono text-[11px] text-coal-500">
+                          Custom quote
+                        </span>
+                      )}
+
+                      <a
+                        href={`mailto:${profile?.email || "hello@example.com"}?subject=${encodeURIComponent(`Service Inquiry: ${srv.title}`)}`}
+                        className={`${BTN_PRESS} gap-1.5 bg-pine-400 text-coal-950 text-xs px-3.5 py-1.5`}
+                      >
+                        Inquire
+                        <Icon icon="solar:arrow-right-linear" className="text-sm" />
+                      </a>
+                    </div>
+                  </div>
                 </motion.div>
               ))}
             </motion.div>
@@ -614,7 +712,7 @@ export default function Home() {
         <RevealSection>
           <motion.div
             variants={staggerItem}
-            className="rounded-sm p-6 sm:p-10 md:p-16 text-center relative overflow-hidden"
+            className="rounded-sm px-5 py-8 sm:p-10 md:p-16 text-center relative overflow-hidden"
             style={{ background: "#0A0D0B", border: "1px solid #212922" }}
           >
             <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
@@ -631,7 +729,7 @@ export default function Home() {
               <motion.div variants={staggerItem} className="flex flex-col sm:flex-row justify-center gap-3 w-full sm:w-auto">
                 <a
                   href={profile?.email ? `mailto:${profile.email}` : "mailto:hello@example.com"}
-                  className="brutal-btn inline-flex items-center justify-center gap-2 bg-pine-400 text-coal-950 text-xs sm:text-sm font-bold px-6 py-2.5 rounded-sm hover:bg-pine-300"
+                  className={BTN_PRIMARY}
                 >
                   <Icon icon="solar:letter-bold" /> Send Email
                 </a>
@@ -640,7 +738,7 @@ export default function Home() {
                     href={profile.linkedin_url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="brutal-btn inline-flex items-center justify-center gap-2 text-bone text-xs sm:text-sm font-bold px-6 py-2.5 rounded-sm hover:border-pine-500/60 bg-coal-900 border-2 border-coal-700"
+                    className={BTN_SECONDARY}
                   >
                     <Icon icon="mdi:linkedin" /> LinkedIn
                   </a>
@@ -650,7 +748,7 @@ export default function Home() {
                     href={profile.github_url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="brutal-btn inline-flex items-center justify-center gap-2 text-bone text-xs sm:text-sm font-bold px-6 py-2.5 rounded-sm hover:border-pine-500/60 bg-coal-900 border-2 border-coal-700"
+                    className={BTN_SECONDARY}
                   >
                     <Icon icon="mdi:github" /> GitHub
                   </a>
@@ -661,30 +759,6 @@ export default function Home() {
         </RevealSection>
       </section>
 
-    </div>
-  );
-}
-
-// ─── Skill Bar with animated fill ─────────────────────────────────────────────
-function SkillBar({ name, level }: { level: number; name: string }) {
-  const ref = useRef(null);
-  const inView = useInView(ref, { once: true });
-
-  return (
-    <div ref={ref}>
-      <div className="flex justify-between text-sm mb-2">
-        <span className="text-bone font-medium">{name}</span>
-        <span className="text-mist font-mono text-xs">{level}%</span>
-      </div>
-      <div className="h-1.5 overflow-hidden" style={{ background: "#171D18" }}>
-        <motion.div
-          initial={{ width: 0 }}
-          animate={{ width: inView ? `${level}%` : 0 }}
-          transition={{ delay: 0.2, duration: 1, ease: [0.22, 1, 0.36, 1] }}
-          className="h-full"
-          style={{ background: "linear-gradient(90deg, #1F7A4C, #3FBB7D)" }}
-        />
-      </div>
     </div>
   );
 }

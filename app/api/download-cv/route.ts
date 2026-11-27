@@ -26,7 +26,7 @@ export async function GET() {
     return new NextResponse(pdfBuffer, {
       headers: {
         'Content-Type': 'application/pdf',
-        'Content-Disposition': 'attachment; filename="CV_Ridho_Hidayat.pdf"',
+        'Content-Disposition': 'inline; filename="CV_Ridho_Hidayat.pdf"',
       },
     });
   } catch (error: any) {

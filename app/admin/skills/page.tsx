@@ -7,13 +7,14 @@ import { createClient } from "@/utils/supabase/client";
 interface Skill {
   id: string;
   name: string;
+  icon: string | null;
   level: number;
   category: string;
 }
 
 const CATEGORIES = ["Programming", "Mobile", "Web", "AI", "Tools", "Others"];
 
-const BLANK_SKILL: Omit<Skill, "id"> = { name: "", level: 80, category: "Programming" };
+const BLANK_SKILL: Omit<Skill, "id"> = { name: "", icon: "", level: 80, category: "Programming" };
 
 export default function AdminSkillsPage() {
   const supabase = createClient();
@@ -25,6 +26,9 @@ export default function AdminSkillsPage() {
   const [saving, setSaving] = useState(false);
   const [deleting, setDeleting] = useState<string | null>(null);
   const [toast, setToast] = useState<{ type: "success" | "error"; message: string } | null>(null);
+  const [iconQuery, setIconQuery] = useState("");
+  const [iconResults, setIconResults] = useState<string[]>([]);
+  const [searchingIcons, setSearchingIcons] = useState(false);
 
   const showToast = (type: "success" | "error", message: string) => {
     setToast({ type, message });
@@ -40,8 +44,50 @@ export default function AdminSkillsPage() {
 
   useEffect(() => { fetchSkills(); }, []);
 
-  const openAdd = () => setModal({ open: true, mode: "add", data: { ...BLANK_SKILL } });
-  const openEdit = (skill: Skill) => setModal({ open: true, mode: "edit", data: { ...skill } });
+  useEffect(() => {
+    if (!modal.open) return;
+    const term = (iconQuery.trim() || modal.data.name.trim());
+    if (term.length < 2) {
+      setIconResults([]);
+      setSearchingIcons(false);
+      return;
+    }
+
+    const controller = new AbortController();
+    const timer = setTimeout(async () => {
+      setSearchingIcons(true);
+      try {
+        const res = await fetch(
+          `https://api.iconify.design/search?query=${encodeURIComponent(term)}&prefixes=logos,devicon,simple-icons,mdi&limit=15`,
+          { signal: controller.signal }
+        );
+        if (res.ok) {
+          const json = await res.json();
+          setIconResults(Array.isArray(json.icons) ? json.icons : []);
+        }
+      } catch (err) {
+        if ((err as Error).name !== "AbortError") setIconResults([]);
+      } finally {
+        if (!controller.signal.aborted) setSearchingIcons(false);
+      }
+    }, 350);
+
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
+  }, [modal.open, iconQuery, modal.data.name]);
+
+  const openAdd = () => {
+    setIconQuery("");
+    setIconResults([]);
+    setModal({ open: true, mode: "add", data: { ...BLANK_SKILL } });
+  };
+  const openEdit = (skill: Skill) => {
+    setIconQuery("");
+    setIconResults([]);
+    setModal({ open: true, mode: "edit", data: { ...skill } });
+  };
   const closeModal = () => setModal((prev) => ({ ...prev, open: false }));
 
   const handleSave = async () => {
@@ -49,13 +95,13 @@ export default function AdminSkillsPage() {
     setSaving(true);
     if (modal.mode === "add") {
       const { error } = await supabase.from("skills").insert({
-        name: modal.data.name, level: modal.data.level, category: modal.data.category,
+        name: modal.data.name, icon: modal.data.icon || null, level: modal.data.level, category: modal.data.category,
       });
       if (error) showToast("error", error.message);
       else { showToast("success", "Skill ditambahkan!"); await fetchSkills(); closeModal(); }
     } else {
       const { error } = await supabase.from("skills").update({
-        name: modal.data.name, level: modal.data.level, category: modal.data.category,
+        name: modal.data.name, icon: modal.data.icon || null, level: modal.data.level, category: modal.data.category,
       }).eq("id", modal.data.id!);
       if (error) showToast("error", error.message);
       else { showToast("success", "Skill diperbarui!"); await fetchSkills(); closeModal(); }
@@ -117,7 +163,7 @@ export default function AdminSkillsPage() {
                       <div className="flex items-start justify-between mb-3">
                         <div className="flex items-center gap-2.5">
                           <div className="w-9 h-9 rounded-lg bg-coal-800 flex items-center justify-center">
-                            <Icon icon="solar:widget-2-bold-duotone" className="text-pine-400 text-lg" />
+                            <Icon icon={skill.icon || "solar:widget-2-bold-duotone"} className="text-pine-400 text-lg" />
                           </div>
                           <span className="font-medium text-bone text-sm">{skill.name}</span>
                         </div>
@@ -148,7 +194,7 @@ export default function AdminSkillsPage() {
       {/* Modal */}
       {modal.open && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm px-4">
-          <div className="bg-coal-900 border border-coal-800 rounded-2xl shadow-lg w-full max-w-sm p-6 space-y-5">
+          <div className="bg-coal-900 border border-coal-800 rounded-2xl shadow-lg w-full max-w-md p-6 space-y-5 max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between">
               <h2 className="font-semibold text-bone">{modal.mode === "add" ? "Add Skill" : "Edit Skill"}</h2>
               <button onClick={closeModal} className="text-mist hover:text-bone transition"><Icon icon="solar:close-circle-linear" className="text-xl" /></button>
@@ -158,6 +204,67 @@ export default function AdminSkillsPage() {
                 <label className="block text-xs font-medium text-mist mb-1.5">Skill Name</label>
                 <input type="text" placeholder="e.g. React JS" value={modal.data.name} onChange={(e) => setModal((prev) => ({ ...prev, data: { ...prev.data, name: e.target.value } }))}
                   className="w-full px-3 py-2.5 rounded-xl border border-coal-700 bg-coal-950 text-bone text-sm focus:outline-none focus:ring-2 focus:ring-pine-500/20 focus:border-pine-500" />
+              </div>
+              <div className="space-y-2.5">
+                <label className="block text-xs font-medium text-mist">Icon (Iconify)</label>
+                <div className="flex items-center gap-3">
+                  <input type="text" placeholder="e.g. logos:react, devicon:typescript" value={modal.data.icon ?? ""} onChange={(e) => setModal((prev) => ({ ...prev, data: { ...prev.data, icon: e.target.value } }))}
+                    className="flex-1 px-3 py-2.5 rounded-xl border border-coal-700 bg-coal-950 text-bone text-sm focus:outline-none focus:ring-2 focus:ring-pine-500/20 focus:border-pine-500" />
+                  <div className="w-10 h-10 rounded-lg bg-coal-800 border border-coal-700 flex items-center justify-center shrink-0" title={modal.data.icon || "Default icon"}>
+                    <Icon icon={modal.data.icon || "solar:widget-2-bold-duotone"} className="text-pine-400 text-xl" />
+                  </div>
+                </div>
+
+                {/* Automatic Icon Picker via Iconify Search API */}
+                <div className="p-3 rounded-xl bg-coal-950/80 border border-coal-800 space-y-2.5">
+                  <div className="relative">
+                    <Icon icon="solar:magnifer-linear" className="absolute left-3 top-1/2 -translate-y-1/2 text-mist text-sm" />
+                    <input
+                      type="text"
+                      placeholder="Cari logo otomatis (atau ketik Skill Name di atas)..."
+                      value={iconQuery}
+                      onChange={(e) => setIconQuery(e.target.value)}
+                      className="w-full pl-8 pr-8 py-2 rounded-lg border border-coal-800 bg-coal-900 text-bone text-xs focus:outline-none focus:border-pine-500"
+                    />
+                    {searchingIcons && (
+                      <Icon icon="solar:refresh-bold" className="absolute right-3 top-1/2 -translate-y-1/2 text-pine-400 text-sm animate-spin" />
+                    )}
+                  </div>
+
+                  {iconResults.length > 0 ? (
+                    <div className="grid grid-cols-5 gap-2 max-h-36 overflow-y-auto pr-1">
+                      {iconResults.map((iconName) => {
+                        const selected = modal.data.icon === iconName;
+                        return (
+                          <button
+                            key={iconName}
+                            type="button"
+                            onClick={() => setModal((prev) => ({ ...prev, data: { ...prev.data, icon: iconName } }))}
+                            title={iconName}
+                            className={`flex flex-col items-center justify-center gap-1 p-2 rounded-lg border transition cursor-pointer ${
+                              selected
+                                ? "bg-pine-950/60 border-pine-500 text-pine-300"
+                                : "bg-coal-900 border-coal-800 hover:border-coal-600 text-bone"
+                            }`}
+                          >
+                            <Icon icon={iconName} className="text-xl" />
+                            <span className="text-[9px] text-mist truncate w-full text-center">
+                              {iconName.split(":")[0]}
+                            </span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  ) : (
+                    <p className="text-[11px] text-coal-500 text-center py-2">
+                      {searchingIcons
+                        ? "Mencari logo..."
+                        : (iconQuery.trim() || modal.data.name.trim()).length < 2
+                        ? "Ketik minimal 2 huruf untuk mencari logo tech stack."
+                        : "Logo tidak ditemukan. Coba kata kunci lain (misal: nextjs, python)."}
+                    </p>
+                  )}
+                </div>
               </div>
               <div>
                 <label className="block text-xs font-medium text-mist mb-1.5">Category</label>

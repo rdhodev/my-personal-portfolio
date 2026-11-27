@@ -70,7 +70,7 @@ export default function Navbar() {
       <div className="max-w-5xl mx-auto px-4">
         <div className="flex items-center justify-between h-14 relative">
           <div className="flex items-center gap-2">
-            <Link href="/" aria-label="Home" className="flex items-center group">
+            <Link href="/" aria-label="Home" onClick={() => setIsOpen(false)} className="flex items-center group">
               <Image
                 src="/ridho-logo.png"
                 alt="Ridho Logo"
@@ -104,8 +104,8 @@ export default function Navbar() {
           {/* CTA "Let's Talk" on the right */}
           <div className="hidden md:flex items-center">
             <Link
-              href="#contact"
-              className="inline-flex items-center gap-1.5 bg-pine-400 text-coal-950 text-xs font-bold px-4 py-2 rounded-sm hover:bg-pine-300 transition"
+              href="/#contact"
+              className="inline-flex items-center justify-center gap-1.5 bg-pine-400 text-coal-950 text-xs font-bold px-4 py-2 shadow-[4px_4px_0px_#000000] hover:shadow-[2px_2px_0px_#000000] hover:translate-x-[2px] hover:translate-y-[2px] transition-all duration-150 active:shadow-none active:translate-x-1 active:translate-y-1 cursor-pointer"
             >
               <Icon icon="solar:letter-bold" />
               Let's Talk
@@ -117,7 +117,7 @@ export default function Navbar() {
             <button
               onClick={() => setIsOpen(!isOpen)}
               aria-label="Toggle menu"
-              className="brutal-btn p-1.5 rounded-sm bg-coal-900 border-2 border-coal-600 text-bone hover:border-pine-400 hover:text-pine-400 flex items-center justify-center transition-colors"
+              className="inline-flex items-center justify-center p-1.5 bg-coal-900 text-bone border-2 border-coal-600 shadow-[4px_4px_0px_#000000] hover:shadow-[2px_2px_0px_#000000] hover:translate-x-[2px] hover:translate-y-[2px] transition-all duration-150 active:shadow-none active:translate-x-1 active:translate-y-1 cursor-pointer"
             >
               <Icon
                 icon={isOpen ? "solar:close-bold" : "solar:hamburger-menu-linear"}
@@ -139,7 +139,7 @@ export default function Navbar() {
                   key={item.href}
                   href={item.href}
                   onClick={() => setIsOpen(false)}
-                  className={`flex items-center gap-3 py-2.5 px-3 rounded-sm text-xs font-mono transition-colors ${active
+                  className={`flex items-center gap-3 py-3 px-3 rounded-sm text-sm font-mono transition-colors ${active
                     ? "text-pine-400 font-bold"
                     : "text-mist hover:text-bone hover:bg-coal-900/40"
                     }`}
@@ -156,9 +156,9 @@ export default function Navbar() {
 
           <div className="pt-3 mt-2 border-t border-coal-800">
             <Link
-              href="#contact"
+              href="/#contact"
               onClick={() => setIsOpen(false)}
-              className="brutal-btn flex items-center justify-center gap-2 bg-pine-400 text-coal-950 text-xs font-bold py-2.5 px-4 rounded-sm hover:bg-pine-300 w-full"
+              className="flex items-center justify-center gap-2 bg-pine-400 text-coal-950 text-xs font-bold py-2.5 px-4 w-full shadow-[4px_4px_0px_#000000] hover:shadow-[2px_2px_0px_#000000] hover:translate-x-[2px] hover:translate-y-[2px] transition-all duration-150 active:shadow-none active:translate-x-1 active:translate-y-1 cursor-pointer"
             >
               <Icon icon="solar:letter-bold" className="text-sm" />
               Let's Talk
