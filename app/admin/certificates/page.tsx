@@ -3,6 +3,8 @@
 import { Icon } from "@iconify/react";
 import { useState, useEffect, useCallback } from "react";
 import { createClient } from "@/utils/supabase/client";
+import TranslationFields from "@/components/admin/TranslationFields";
+import type { Translations } from "@/utils/i18n/localize";
 
 interface Certificate {
   id: string;
@@ -10,6 +12,7 @@ interface Certificate {
   issuer: string;
   date: string;
   color: string;
+  translations?: Translations | null;
 }
 
 const COLORS = [
@@ -60,7 +63,7 @@ export default function AdminCertificatesPage() {
       if (error) showToast("error", error.message);
       else { showToast("success", "Sertifikat ditambahkan!"); await fetchCerts(); closeModal(); }
     } else {
-      const { error } = await supabase.from("certificates").update({ title: modal.data.title, issuer: modal.data.issuer, date: modal.data.date, color: modal.data.color }).eq("id", modal.data.id!);
+      const { error } = await supabase.from("certificates").update({ title: modal.data.title, issuer: modal.data.issuer, date: modal.data.date, color: modal.data.color, translations: modal.data.translations ?? {} }).eq("id", modal.data.id!);
       if (error) showToast("error", error.message);
       else { showToast("success", "Sertifikat diperbarui!"); await fetchCerts(); closeModal(); }
     }
@@ -132,7 +135,7 @@ export default function AdminCertificatesPage() {
 
       {modal.open && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm px-4">
-          <div className="bg-coal-900 border border-coal-800 rounded-2xl shadow-lg w-full max-w-sm p-6 space-y-5">
+          <div className="bg-coal-900 border border-coal-800 rounded-2xl shadow-lg w-full max-w-sm p-6 space-y-5 max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between">
               <h2 className="font-semibold text-bone">{modal.mode === "add" ? "Add Certificate" : "Edit Certificate"}</h2>
               <button onClick={closeModal} className="text-mist hover:text-bone transition"><Icon icon="solar:close-circle-linear" className="text-xl" /></button>
@@ -165,6 +168,13 @@ export default function AdminCertificatesPage() {
                   ))}
                 </div>
               </div>
+              <TranslationFields
+                locale="id"
+                fields={[{ key: "title", label: "Judul" }]}
+                value={modal.data.translations}
+                onChange={(tr) => setModal((p) => ({ ...p, data: { ...p.data, translations: tr } }))}
+                source={modal.data}
+              />
             </div>
             <div className="flex gap-3 pt-2">
               <button onClick={closeModal} className="flex-1 py-2.5 rounded-xl border border-coal-700 text-sm font-medium text-mist hover:bg-coal-800 transition">Cancel</button>

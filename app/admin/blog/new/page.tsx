@@ -5,6 +5,8 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/utils/supabase/client";
 import dynamic from "next/dynamic";
+import PostTranslationEditor from "@/components/admin/PostTranslationEditor";
+import type { Translations } from "@/utils/i18n/localize";
 
 // Dynamically import the rich editor to avoid SSR issues
 const RichTextEditor = dynamic(() => import("@/components/RichTextEditor"), {
@@ -37,6 +39,7 @@ export default function WriteBlogPage() {
   const [category, setCategory] = useState(CATEGORIES[0]);
   const [readTime, setReadTime] = useState("5 min read");
   const [gradient, setGradient] = useState(GRADIENTS[0].value);
+  const [translations, setTranslations] = useState<Translations>({});
   const [date, setDate] = useState(
     new Date().toLocaleDateString("id-ID", { year: "numeric", month: "short", day: "numeric" })
   );
@@ -78,6 +81,7 @@ export default function WriteBlogPage() {
       category,
       read_time: readTime,
       gradient,
+      translations,
       date,
       views: 0,
     });
@@ -204,6 +208,8 @@ export default function WriteBlogPage() {
               placeholder="Mulai menulis cerita Anda... Pilih teks untuk format, atau seret gambar ke sini."
             />
           </div>
+
+          <PostTranslationEditor value={translations} onChange={setTranslations} />
         </div>
 
         {/* ── Sidebar Settings Column ──────────────────────────────── */}

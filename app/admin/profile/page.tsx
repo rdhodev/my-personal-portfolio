@@ -5,6 +5,8 @@ import { useState, useEffect, useRef } from "react";
 import { createClient } from "@/utils/supabase/client";
 import Cropper, { type Area } from "react-easy-crop";
 import { getCroppedImg } from "@/utils/cropImage";
+import TranslationFields from "@/components/admin/TranslationFields";
+import type { Translations } from "@/utils/i18n/localize";
 
 interface Profile {
   id: string;
@@ -21,6 +23,7 @@ interface Profile {
   instagram_url: string | null;
   email: string | null;
   avatar_url: string | null;
+  translations?: Translations | null;
 }
 
 const PROFILE_ID = "00000000-0000-0000-0000-000000000000";
@@ -418,6 +421,18 @@ export default function AdminProfilePage() {
                     className="w-full px-3 py-2.5 rounded-xl border border-coal-700 bg-coal-950 text-bone text-sm focus:outline-none focus:ring-2 focus:ring-pine-500/20 focus:border-pine-500 resize-none"
                   />
                 </div>
+                <TranslationFields
+                  locale="id"
+                  fields={[
+                    { key: "role_tagline", label: "Role / Tagline" },
+                    { key: "hero_headline", label: "Hero Headline", multiline: true, rows: 2 },
+                    { key: "hero_bio", label: "Hero Bio", multiline: true, rows: 2 },
+                    { key: "about_me", label: "About Me", multiline: true, rows: 5 },
+                  ]}
+                  value={profile.translations}
+                  onChange={(tr) => setProfile((prev) => ({ ...prev, translations: tr }))}
+                  source={profile}
+                />
                 <div>
                   <label className="block text-xs font-medium text-mist mb-1.5">Resume / CV Document</label>
                   <div className="flex gap-2">

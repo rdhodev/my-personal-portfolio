@@ -21,7 +21,7 @@ export async function generateStaticParams() {
 const getPost = cache(async (slug: string) => {
   const { data, error } = await createPublicClient()
     .from("posts")
-    .select("title, excerpt, content, date, category, gradient, readTime:read_time, views, slug")
+    .select("title, excerpt, content, date, category, gradient, readTime:read_time, views, slug, translations")
     .eq("slug", slug)
     .maybeSingle();
   // A query failure must not be cached as a 404; throwing keeps the last good page.
