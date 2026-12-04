@@ -1,35 +1,37 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { cookies } from "next/headers";
-import { createClient } from "@/utils/supabase/server";
+import { cache } from "react";
+import { createPublicClient } from "@/utils/supabase/public";
+import { extractFirstImage, stripHtml } from "@/utils/html";
 import BlogPostClient from "./BlogPostClient";
 
 interface PageProps {
   params: Promise<{ slug: string }>;
 }
 
-/** Ekstrak URL gambar pertama dari konten HTML Tiptap */
-function extractFirstImage(html: string): string | null {
-  if (!html) return null;
-  const match = html.match(/<img[^>]+src=["']([^"']+)["']/);
-  return match ? match[1] : null;
+export const revalidate = 60;
+
+/** Prerender all known posts at build time; new slugs are rendered on first visit. */
+export async function generateStaticParams() {
+  const { data } = await createPublicClient().from("posts").select("slug");
+  return (data ?? []).map(({ slug }) => ({ slug }));
 }
 
-/** Hapus semua tag HTML dari string */
-function stripHtml(html: string): string {
-  return html.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
-}
+/** Shared by generateMetadata and the page, so the post is fetched once per render. */
+const getPost = cache(async (slug: string) => {
+  const { data, error } = await createPublicClient()
+    .from("posts")
+    .select("title, excerpt, content, date, category, gradient, readTime:read_time, views, slug")
+    .eq("slug", slug)
+    .maybeSingle();
+  // A query failure must not be cached as a 404; throwing keeps the last good page.
+  if (error) throw new Error(`Failed to load post "${slug}": ${error.message}`);
+  return data;
+});
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { slug } = await params;
-  const cookieStore = await cookies();
-  const supabase = createClient(cookieStore);
-
-  const { data: post } = await supabase
-    .from("posts")
-    .select("title, excerpt, content, category, date, gradient")
-    .eq("slug", slug)
-    .single();
+  const post = await getPost(slug);
 
   if (!post) {
     return {
@@ -89,16 +91,9 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
 export default async function BlogPostPage({ params }: PageProps) {
   const { slug } = await params;
-  const cookieStore = await cookies();
-  const supabase = createClient(cookieStore);
+  const post = await getPost(slug);
 
-  const { data: post, error } = await supabase
-    .from("posts")
-    .select("title, excerpt, content, date, category, gradient, readTime:read_time, views, slug")
-    .eq("slug", slug)
-    .single();
-
-  if (error || !post) {
+  if (!post) {
     notFound();
   }
 
