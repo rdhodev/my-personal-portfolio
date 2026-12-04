@@ -5,11 +5,30 @@ import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { Icon } from "@iconify/react";
 import { useEffect, useState } from "react";
+import { useLanguage } from "@/components/LanguageProvider";
+
+function LanguageToggle() {
+  const { locale, setLocale, t } = useLanguage();
+  return (
+    <button
+      type="button"
+      onClick={() => setLocale(locale === "en" ? "id" : "en")}
+      aria-label={t.nav.switchLanguage}
+      title={t.nav.switchLanguage}
+      className="inline-flex items-center gap-1 px-2 py-1.5 bg-coal-900 border-2 border-coal-600 text-[11px] font-mono font-bold shadow-[3px_3px_0px_#000000] hover:shadow-[1px_1px_0px_#000000] hover:translate-x-[2px] hover:translate-y-[2px] transition-all duration-150 cursor-pointer"
+    >
+      <span className={locale === "en" ? "text-pine-400" : "text-mist"}>EN</span>
+      <span className="text-coal-600">/</span>
+      <span className={locale === "id" ? "text-pine-400" : "text-mist"}>ID</span>
+    </button>
+  );
+}
 
 export default function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
   const pathname = usePathname();
   const [activeHash, setActiveHash] = useState("");
+  const { t } = useLanguage();
 
   useEffect(() => {
     const updateHash = () => {
@@ -47,11 +66,11 @@ export default function Navbar() {
   }, [pathname]);
 
   const navItems = [
-    { href: "/", icon: "solar:home-2-linear", label: "Home" },
-    { href: "/projects", icon: "solar:widget-4-linear", label: "Projects" },
-    { href: "/#skills", icon: "solar:code-circle-linear", label: "Skills" },
-    { href: "/#experience", icon: "solar:case-round-minimalistic-linear", label: "Experience" },
-    { href: "/blog", icon: "solar:document-text-linear", label: "Blog" },
+    { href: "/", icon: "solar:home-2-linear", label: t.nav.home },
+    { href: "/projects", icon: "solar:widget-4-linear", label: t.nav.projects },
+    { href: "/#skills", icon: "solar:code-circle-linear", label: t.nav.skills },
+    { href: "/#experience", icon: "solar:case-round-minimalistic-linear", label: t.nav.experience },
+    { href: "/blog", icon: "solar:document-text-linear", label: t.nav.blog },
   ];
 
   const isItemActive = (href: string) => {
@@ -101,22 +120,24 @@ export default function Navbar() {
             })}
           </div>
 
-          {/* CTA "Let&apos;s Talk" on the right */}
-          <div className="hidden md:flex items-center">
+          {/* Language toggle + CTA on the right */}
+          <div className="hidden md:flex items-center gap-3">
+            <LanguageToggle />
             <Link
               href="/#contact"
               className="inline-flex items-center justify-center gap-1.5 bg-pine-400 text-coal-950 text-xs font-bold px-4 py-2 shadow-[4px_4px_0px_#000000] hover:shadow-[2px_2px_0px_#000000] hover:translate-x-[2px] hover:translate-y-[2px] transition-all duration-150 active:shadow-none active:translate-x-1 active:translate-y-1 cursor-pointer"
             >
               <Icon icon="solar:letter-bold" />
-              Let&apos;s Talk
+              {t.nav.letsTalk}
             </Link>
           </div>
 
           {/* Mobile Menu Button */}
-          <div className="md:hidden flex items-center">
+          <div className="md:hidden flex items-center gap-2">
+            <LanguageToggle />
             <button
               onClick={() => setIsOpen(!isOpen)}
-              aria-label="Toggle menu"
+              aria-label={t.nav.toggleMenu}
               className="inline-flex items-center justify-center p-1.5 bg-coal-900 text-bone border-2 border-coal-600 shadow-[4px_4px_0px_#000000] hover:shadow-[2px_2px_0px_#000000] hover:translate-x-[2px] hover:translate-y-[2px] transition-all duration-150 active:shadow-none active:translate-x-1 active:translate-y-1 cursor-pointer"
             >
               <Icon
@@ -161,7 +182,7 @@ export default function Navbar() {
               className="flex items-center justify-center gap-2 bg-pine-400 text-coal-950 text-xs font-bold py-2.5 px-4 w-full shadow-[4px_4px_0px_#000000] hover:shadow-[2px_2px_0px_#000000] hover:translate-x-[2px] hover:translate-y-[2px] transition-all duration-150 active:shadow-none active:translate-x-1 active:translate-y-1 cursor-pointer"
             >
               <Icon icon="solar:letter-bold" className="text-sm" />
-              Let&apos;s Talk
+              {t.nav.letsTalk}
             </Link>
           </div>
         </div>

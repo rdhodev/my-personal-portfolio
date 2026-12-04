@@ -4,6 +4,8 @@ import Link from "next/link";
 import { Icon } from "@iconify/react";
 import { motion } from "framer-motion";
 import { useState } from "react";
+import { useLanguage } from "@/components/LanguageProvider";
+import { localize, localizeDateText, type Translations } from "@/utils/i18n/localize";
 
 export interface BlogListPost {
   id: string;
@@ -16,6 +18,7 @@ export interface BlogListPost {
   readTime: string;
   slug: string;
   title: string;
+  translations?: Translations | null;
 }
 
 export interface TrendingPost {
@@ -24,6 +27,7 @@ export interface TrendingPost {
   slug: string;
   title: string;
   views: number;
+  translations?: Translations | null;
 }
 
 const CATEGORIES = ["All", "Development", "Design", "Productivity", "Trends"];
@@ -33,7 +37,14 @@ interface BlogClientProps {
   trendingPosts: TrendingPost[];
 }
 
-export default function BlogClient({ posts, trendingPosts }: BlogClientProps) {
+export default function BlogClient({ posts: rawPosts, trendingPosts: rawTrending }: BlogClientProps) {
+  const { locale, t } = useLanguage();
+  const posts = rawPosts.map((p) => ({
+    ...localize(p, locale),
+    date: localizeDateText(p.date, locale),
+    readTime: localizeDateText(p.readTime, locale),
+  }));
+  const trendingPosts = rawTrending.map((p) => localize(p, locale));
   const [selectedCategory, setSelectedCategory] = useState("All");
 
   const filteredPosts = selectedCategory === "All"
@@ -48,13 +59,13 @@ export default function BlogClient({ posts, trendingPosts }: BlogClientProps) {
       <div className="max-w-5xl mx-auto px-4 relative z-10">
         <div className="mb-12">
           <Link href="/" className="inline-flex items-center gap-1 text-xs text-mist hover:text-pine-400 font-mono transition mb-6">
-            <Icon icon="solar:arrow-left-linear" /> Back to Home
+            <Icon icon="solar:arrow-left-linear" /> {t.common.backToHome}
           </Link>
           <h1 className="font-display font-bold text-2xl sm:text-3xl text-bone tracking-tight mb-3">
-            Notes &amp; <span className="text-pine-400">Articles</span>
+            {t.blog.titleA}<span className="text-pine-400">{t.blog.titleB}</span>
           </h1>
           <p className="text-mist max-w-lg leading-relaxed text-xs sm:text-sm font-mono">
-            Sharing thoughts on web development, productivity tips, coding best practices, and UI/UX design exploration.
+            {t.blog.intro}
           </p>
         </div>
 
@@ -70,7 +81,7 @@ export default function BlogClient({ posts, trendingPosts }: BlogClientProps) {
                     : "bg-coal-900 border border-coal-700 text-mist hover:text-bone hover:border-coal-600"
                     }`}
                 >
-                  {cat}
+                  {t.blog.categories[cat] ?? cat}
                 </button>
               ))}
             </div>
@@ -79,7 +90,7 @@ export default function BlogClient({ posts, trendingPosts }: BlogClientProps) {
               {filteredPosts.length === 0 ? (
                 <div className="text-center py-16 border border-dashed border-coal-700 rounded-sm">
                   <Icon icon="solar:sad-ellipse-bold-duotone" className="text-mist text-4xl mx-auto mb-3" />
-                  <p className="text-mist text-sm">No articles found in this category.</p>
+                  <p className="text-mist text-sm">{t.blog.empty}</p>
                 </div>
               ) : (
                 filteredPosts.map((post, idx) => (
@@ -130,7 +141,7 @@ export default function BlogClient({ posts, trendingPosts }: BlogClientProps) {
                           <Icon icon="solar:clock-circle-linear" /> {post.readTime}
                         </span>
                         <Link href={`/blog/${post.slug}`} className="inline-flex items-center gap-1 font-semibold text-pine-400 hover:text-pine-300 ml-auto transition">
-                          Read Post <Icon icon="solar:arrow-right-linear" />
+                          {t.blog.readPost} <Icon icon="solar:arrow-right-linear" />
                         </Link>
                       </div>
                     </div>
@@ -148,7 +159,7 @@ export default function BlogClient({ posts, trendingPosts }: BlogClientProps) {
               <div className="flex items-center gap-2 mb-4 border-b border-coal-800 pb-2.5">
                 <Icon icon="solar:fire-bold-duotone" className="text-pine-400 text-lg" />
                 <h3 className="font-display font-bold text-xs uppercase tracking-wider text-bone">
-                  Trending Articles
+                  {t.blog.trending}
                 </h3>
               </div>
 
@@ -163,7 +174,7 @@ export default function BlogClient({ posts, trendingPosts }: BlogClientProps) {
                         </h4>
                         <div className="flex items-center gap-1 text-[10px] text-mist/50 font-mono">
                           <Icon icon="solar:eye-linear" />
-                          <span>{tPost.views} views</span>
+                          <span>{tPost.views} {t.blog.views}</span>
                         </div>
                       </div>
                     </div>
@@ -177,19 +188,19 @@ export default function BlogClient({ posts, trendingPosts }: BlogClientProps) {
             >
               <div className="relative z-10 text-center">
                 <h3 className="font-display font-bold text-xs uppercase tracking-wider text-bone mb-2">
-                  Subscribe to Newsletter
+                  {t.blog.subscribeTitle}
                 </h3>
                 <p className="text-[11px] text-mist mb-4 leading-relaxed font-mono">
-                  Get the latest articles sent directly to your inbox every month.
+                  {t.blog.subscribeBody}
                 </p>
                 <div className="flex flex-col gap-2">
                   <input
                     type="email"
-                    placeholder="Your email address"
+                    placeholder={t.blog.emailPlaceholder}
                     className="bg-coal-950 border border-coal-700 text-bone text-xs px-3.5 py-2 rounded-sm w-full focus:outline-none focus:border-pine-500 transition font-mono"
                   />
                   <button className="brutal-btn bg-pine-400 text-coal-950 font-bold text-xs px-4 py-2 rounded-sm hover:bg-pine-300 w-full">
-                    Subscribe
+                    {t.blog.subscribe}
                   </button>
                 </div>
               </div>

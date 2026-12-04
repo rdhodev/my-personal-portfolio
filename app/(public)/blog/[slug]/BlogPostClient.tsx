@@ -4,6 +4,8 @@ import { useEffect } from "react";
 import Link from "next/link";
 import { Icon } from "@iconify/react";
 import { createClient } from "@/utils/supabase/client";
+import { useLanguage } from "@/components/LanguageProvider";
+import { localize, localizeDateText, type Translations } from "@/utils/i18n/localize";
 
 interface BlogPostDetail {
   category: string;
@@ -14,13 +16,20 @@ interface BlogPostDetail {
   slug: string;
   title: string;
   views: number;
+  translations?: Translations | null;
 }
 
 interface BlogPostClientProps {
   post: BlogPostDetail;
 }
 
-export default function BlogPostClient({ post }: BlogPostClientProps) {
+export default function BlogPostClient({ post: rawPost }: BlogPostClientProps) {
+  const { locale, t } = useLanguage();
+  const post = {
+    ...localize(rawPost, locale),
+    date: localizeDateText(rawPost.date, locale),
+    readTime: localizeDateText(rawPost.readTime, locale),
+  };
   // Increment view count on mount. Uses an RPC because the public may not UPDATE posts.
   useEffect(() => {
     createClient().rpc("increment_views", { post_slug: post.slug }).then(() => {});
@@ -33,7 +42,7 @@ export default function BlogPostClient({ post }: BlogPostClientProps) {
 
       <article className="max-w-2xl mx-auto px-5 md:px-8 relative z-10">
         <Link href="/blog" className="inline-flex items-center gap-1 text-xs text-mist hover:text-pine-400 font-mono transition mb-8">
-          <Icon icon="solar:arrow-left-linear" /> Back to Blog
+          <Icon icon="solar:arrow-left-linear" /> {t.common.backToBlog}
         </Link>
 
         <header className="mb-8">
@@ -102,7 +111,7 @@ export default function BlogPostClient({ post }: BlogPostClientProps) {
 
         <div className="mt-16 pt-8 border-t border-coal-700 flex justify-between items-center">
           <Link href="/blog" className="inline-flex items-center gap-1.5 text-sm font-semibold text-pine-400 hover:text-pine-300 transition">
-            <Icon icon="solar:arrow-left-linear" /> Back to Blog
+            <Icon icon="solar:arrow-left-linear" /> {t.common.backToBlog}
           </Link>
         </div>
       </article>

@@ -3,6 +3,8 @@
 import { Icon } from "@iconify/react";
 import { useState, useEffect, useCallback } from "react";
 import { createClient } from "@/utils/supabase/client";
+import TranslationFields from "@/components/admin/TranslationFields";
+import type { Translations } from "@/utils/i18n/localize";
 import { SERVICE_ICON_OPTIONS, inferServiceIcon, resolveServiceIcon, resolveUniqueServiceIcons } from "@/utils/service-icon";
 
 interface Service {
@@ -11,6 +13,7 @@ interface Service {
   description: string;
   price: string;
   icon: string;
+  translations?: Translations | null;
 }
 
 const BLANK: Omit<Service, "id"> = { title: "", description: "", price: "", icon: SERVICE_ICON_OPTIONS[0] };
@@ -65,7 +68,7 @@ export default function AdminServicesPage() {
   const handleSave = async () => {
     if (!modal.data.title.trim()) return;
     setSaving(true);
-    const payload = { title: modal.data.title, description: modal.data.description, price: modal.data.price, icon: modal.data.icon };
+    const payload = { title: modal.data.title, description: modal.data.description, price: modal.data.price, icon: modal.data.icon, translations: modal.data.translations ?? {} };
     if (modal.mode === "add") {
       const { error } = await supabase.from("services").insert(payload);
       if (error) showToast("error", error.message);
@@ -217,6 +220,13 @@ export default function AdminServicesPage() {
                   </div>
                 </div>
               </div>
+              <TranslationFields
+                locale="id"
+                fields={[{ key: "title", label: "Judul" }, { key: "description", label: "Deskripsi", multiline: true }, { key: "price", label: "Harga" }]}
+                value={modal.data.translations}
+                onChange={(tr) => setModal((p) => ({ ...p, data: { ...p.data, translations: tr } }))}
+                source={modal.data}
+              />
             </div>
             <div className="flex gap-3 pt-2">
               <button onClick={closeModal} className="flex-1 py-2.5 rounded-xl border border-coal-700 text-sm font-medium text-mist hover:bg-coal-800 transition">Cancel</button>

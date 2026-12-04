@@ -6,6 +6,8 @@ import { Icon } from "@iconify/react";
 import { motion, useInView } from "framer-motion";
 import { useRef } from "react";
 import { resolveUniqueServiceIcons } from "@/utils/service-icon";
+import { useLanguage } from "@/components/LanguageProvider";
+import { localize, localizeDateText, type Translations } from "@/utils/i18n/localize";
 
 // ─── Shared Button Styles ─────────────────────────────────────────────────────
 const BTN_PRESS = "inline-flex items-center justify-center font-bold shadow-[4px_4px_0px_#000000] hover:shadow-[2px_2px_0px_#000000] hover:translate-x-[2px] hover:translate-y-[2px] transition-all duration-150 active:shadow-none active:translate-x-1 active:translate-y-1 cursor-pointer";
@@ -71,13 +73,14 @@ export interface Profile {
   linkedin_url: string | null;
   resume_url: string | null;
   role_tagline: string;
+  translations?: Translations | null;
 }
 
 export interface Skill { id: string; category: string; icon: string | null; level: number; name: string; }
-export interface Experience { id: string; company: string; description: string; is_current: boolean; period: string; role: string; }
-export interface Certificate { id: string; color: string; date: string; issuer: string; title: string; }
-export interface Service { id: string; description: string; icon: string; price: string; title: string; }
-export interface Project { id: string; demo_url: string | null; description: string; github_url: string | null; gradient: string; image_url?: string | null; is_featured: boolean; status: string; tags: string[]; title: string; }
+export interface Experience { id: string; company: string; description: string; is_current: boolean; period: string; role: string; translations?: Translations | null; }
+export interface Certificate { id: string; color: string; date: string; issuer: string; title: string; translations?: Translations | null; }
+export interface Service { id: string; description: string; icon: string; price: string; title: string; translations?: Translations | null; }
+export interface Project { id: string; demo_url: string | null; description: string; github_url: string | null; gradient: string; image_url?: string | null; is_featured: boolean; status: string; tags: string[]; title: string; translations?: Translations | null; }
 
 export interface HomeData {
   profile: Profile | null;
@@ -89,15 +92,30 @@ export interface HomeData {
 }
 
 // ─── Component ────────────────────────────────────────────────────────────────
-export default function HomeClient({ profile, skills, experiences, certificates, services, projects }: HomeData) {
+export default function HomeClient({
+  profile: rawProfile,
+  skills,
+  experiences: rawExperiences,
+  certificates: rawCertificates,
+  services: rawServices,
+  projects: rawProjects,
+}: HomeData) {
   const heroRef = useRef(null);
+  const { locale, t } = useLanguage();
+
+  // Database content, with the selected language's translations applied where they exist.
+  const profile = rawProfile && localize(rawProfile, locale);
+  const experiences = rawExperiences.map((e) => ({ ...localize(e, locale), period: localizeDateText(e.period, locale) }));
+  const certificates = rawCertificates.map((c) => ({ ...localize(c, locale), date: localizeDateText(c.date, locale) }));
+  const services = rawServices.map((s) => localize(s, locale));
+  const projects = rawProjects.map((p) => localize(p, locale));
 
   const displayName = profile?.full_name ?? "Ridho";
-  const displayHeroHeadline = profile?.hero_headline ?? "Building products that feel obvious to use.";
+  const displayHeroHeadline = profile?.hero_headline ?? t.home.defaultHeadline;
   const displayHeroBio = profile?.hero_bio ?? null;
-  const displayRole = profile?.role_tagline ?? "Front-End Developer & UI Designer";
+  const displayRole = profile?.role_tagline ?? t.home.defaultRole;
   const displayCity = profile?.city ?? "Pekanbaru";
-  const displayAbout = profile?.about_me ?? "Freelance developer with 4+ years of experience building websites and web applications for local and international clients.";
+  const displayAbout = profile?.about_me ?? t.home.defaultAbout;
 
   return (
     <div className="font-sans text-bone bg-coal-950 overflow-x-hidden">
@@ -127,7 +145,7 @@ export default function HomeClient({ profile, skills, experiences, certificates,
                 {/* Tape strips */}
                 <span className="absolute -top-1.5 left-3 w-8 h-3 bg-coal-800/40 rotate-3" />
                 <span className="absolute -top-1.5 right-3 w-6 h-3 bg-coal-800/40 -rotate-2" />
-                <span>Hi everyone 👋, I&apos;m {displayName}</span>
+                <span>{t.home.greeting(displayName)}</span>
               </div>
             </motion.div>
 
@@ -152,7 +170,7 @@ export default function HomeClient({ profile, skills, experiences, certificates,
             {/* CTA buttons — paper cutout buttons */}
             <motion.div variants={fadeUp} custom={0.24} className="flex flex-col sm:flex-row items-stretch sm:items-center justify-center lg:justify-start gap-3 sm:gap-4 mb-7 sm:mb-10">
               <a href="#work" className={BTN_PRIMARY}>
-                View my work <Icon icon="solar:arrow-right-linear" />
+                {t.home.viewWork} <Icon icon="solar:arrow-right-linear" />
               </a>
               <a
                 href={profile?.resume_url ?? "/api/download-cv"}
@@ -160,7 +178,7 @@ export default function HomeClient({ profile, skills, experiences, certificates,
                 rel="noopener noreferrer"
                 className={BTN_SECONDARY}
               >
-                <Icon icon="solar:download-minimalistic-bold" /> Download CV
+                <Icon icon="solar:download-minimalistic-bold" /> {t.home.downloadCv}
               </a>
             </motion.div>
 
@@ -241,12 +259,12 @@ export default function HomeClient({ profile, skills, experiences, certificates,
       <section id="about" className="max-w-5xl mx-auto px-4  py-14 sm:py-20 md:py-28">
         <RevealSection>
           <motion.p variants={staggerItem} className="font-mono text-xs font-medium text-pine-400 mb-3">
-            {"// about"}
+            {t.home.aboutTag}
           </motion.p>
           <div className="grid grid-cols-1 lg:grid-cols-5 gap-8 lg:gap-10 items-start">
             <div className="lg:col-span-3">
               <motion.h2 variants={staggerItem} className="font-display font-bold text-xl sm:text-2xl text-bone mb-3 tracking-tight">
-                A little about me
+                {t.home.aboutTitle}
               </motion.h2>
               <motion.p variants={staggerItem} className="text-mist leading-relaxed mb-4 text-xs sm:text-sm">
                 {displayAbout}
@@ -272,10 +290,10 @@ export default function HomeClient({ profile, skills, experiences, certificates,
 
             <div className="lg:col-span-2 grid grid-cols-2 gap-3 sm:gap-4">
               {[
-                { highlight: false, icon: "solar:gallery-wide-bold-duotone", label: "Projects", value: String(projects.length || "—") },
-                { highlight: false, icon: "solar:diploma-verified-bold-duotone", label: "Certificates", value: String(certificates.length || "—") },
-                { highlight: false, icon: "solar:case-round-minimalistic-bold-duotone", label: "Experience", value: String(experiences.length || "—") },
-                { highlight: true, icon: "solar:map-point-bold-duotone", label: "Location", value: "Pekanbaru" },
+                { highlight: false, icon: "solar:gallery-wide-bold-duotone", label: t.home.statProjects, value: String(projects.length || "—") },
+                { highlight: false, icon: "solar:diploma-verified-bold-duotone", label: t.home.statCertificates, value: String(certificates.length || "—") },
+                { highlight: false, icon: "solar:case-round-minimalistic-bold-duotone", label: t.home.statExperience, value: String(experiences.length || "—") },
+                { highlight: true, icon: "solar:map-point-bold-duotone", label: t.home.statLocation, value: "Pekanbaru" },
               ].map((stat, i) => (
                 <motion.div
                   key={i}
@@ -300,13 +318,13 @@ export default function HomeClient({ profile, skills, experiences, certificates,
       {/* ── SKILLS ───────────────────────────────────────────────────────── */}
       <section id="skills" className="max-w-5xl mx-auto px-4 py-14 sm:py-20 md:py-28">
         <RevealSection>
-          <motion.p variants={staggerItem} className="font-mono text-xs font-medium text-pine-400 mb-2 sm:mb-3">{"// skills"}</motion.p>
+          <motion.p variants={staggerItem} className="font-mono text-xs font-medium text-pine-400 mb-2 sm:mb-3">{t.home.skillsTag}</motion.p>
           <motion.h2 variants={staggerItem} className="font-display font-bold text-xl sm:text-2xl text-bone mb-7 sm:mb-8 tracking-tight">
-            Tools I use on a daily basis
+            {t.home.skillsTitle}
           </motion.h2>
 
           {skills.length === 0 ? (
-            <p className="text-mist text-sm">No skills added yet.</p>
+            <p className="text-mist text-sm">{t.home.noSkills}</p>
           ) : (
             <motion.div variants={stagger} className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-x-3 gap-y-6 sm:gap-x-4 sm:gap-y-8 pt-2">
               {skills.map((skill) => (
@@ -335,9 +353,9 @@ export default function HomeClient({ profile, skills, experiences, certificates,
       {experiences.length > 0 && (
         <section id="experience" className="max-w-5xl mx-auto px-4 py-14 sm:py-16 md:py-20">
           <RevealSection>
-            <motion.p variants={staggerItem} className="font-mono text-xs font-medium text-pine-400 mb-3">{"// experience"}</motion.p>
+            <motion.p variants={staggerItem} className="font-mono text-xs font-medium text-pine-400 mb-3">{t.home.experienceTag}</motion.p>
             <motion.h2 variants={staggerItem} className="font-display font-bold text-xl sm:text-2xl text-bone mb-8 tracking-tight">
-              Work experience
+              {t.home.experienceTitle}
             </motion.h2>
             <div className="relative pl-8 max-w-3xl">
               {/* Timeline vertical line: centered exactly at left-3 (12px), dot center at 12px */}
@@ -369,9 +387,9 @@ export default function HomeClient({ profile, skills, experiences, certificates,
       {projects.length > 0 && (
         <section id="work" className="max-w-5xl mx-auto px-4 py-14 sm:py-20 md:py-28">
           <RevealSection>
-            <motion.p variants={staggerItem} className="font-mono text-xs font-medium text-pine-400 mb-3">{"// recent work"}</motion.p>
+            <motion.p variants={staggerItem} className="font-mono text-xs font-medium text-pine-400 mb-3">{t.home.workTag}</motion.p>
             <motion.h2 variants={staggerItem} className="font-display font-bold text-xl sm:text-2xl text-bone mb-8 tracking-tight">
-              Selected projects
+              {t.home.workTitle}
             </motion.h2>
             <motion.div variants={stagger} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-7 sm:gap-8">
               {projects.slice(0, 6).map((proj) => (
@@ -402,7 +420,7 @@ export default function HomeClient({ profile, skills, experiences, certificates,
                     )}
                     {proj.is_featured && (
                       <span className="absolute top-3 left-3 text-coal-950 bg-pine-400 text-[10px] font-mono font-bold px-2.5 py-0.5 rounded-full">
-                        FEATURED
+                        {t.common.featured}
                       </span>
                     )}
                   </div>
@@ -435,10 +453,10 @@ export default function HomeClient({ profile, skills, experiences, certificates,
                         onClick={(e) => { e.preventDefault(); window.open(proj.demo_url!, "_blank"); }}
                         className={`${BTN_PRESS} gap-1.5 bg-pine-400 text-coal-950 text-[11px] px-3 py-1.5`}
                       >
-                        <Icon icon="solar:global-linear" /> Live Demo
+                        <Icon icon="solar:global-linear" /> {t.common.liveDemo}
                       </button>
                     ) : (
-                      <span className="text-[11px] text-coal-600 italic">No live demo</span>
+                      <span className="text-[11px] text-coal-600 italic">{t.common.noLiveDemo}</span>
                     )}
                     {proj.github_url && (
                       <button
@@ -457,7 +475,7 @@ export default function HomeClient({ profile, skills, experiences, certificates,
             {projects.length > 6 && (
               <motion.div variants={staggerItem} className="flex justify-center mt-12">
                 <Link href="/projects" className={BTN_SECONDARY}>
-                  View All Projects <Icon icon="solar:arrow-right-linear" />
+                  {t.home.viewAllProjects} <Icon icon="solar:arrow-right-linear" />
                 </Link>
               </motion.div>
             )}
@@ -469,9 +487,9 @@ export default function HomeClient({ profile, skills, experiences, certificates,
       {certificates.length > 0 && (
         <section id="certificates" className="max-w-5xl mx-auto px-4 py-14 sm:py-20 md:py-28">
           <RevealSection>
-            <motion.p variants={staggerItem} className="font-mono text-xs font-medium text-pine-400 mb-2">{"// certificates"}</motion.p>
+            <motion.p variants={staggerItem} className="font-mono text-xs font-medium text-pine-400 mb-2">{t.home.certificatesTag}</motion.p>
             <motion.h2 variants={staggerItem} className="font-display font-bold text-xl sm:text-2xl text-bone mb-8 tracking-tight">
-              Certificates &amp; Credentials
+              {t.home.certificatesTitle}
             </motion.h2>
 
             {/* Table-style list */}
@@ -519,10 +537,10 @@ export default function HomeClient({ profile, skills, experiences, certificates,
       {services.length > 0 && (
         <section id="services" className="max-w-5xl mx-auto px-4 py-14 sm:py-20 md:py-28">
           <RevealSection>
-            <motion.p variants={staggerItem} className="font-mono text-xs font-medium text-pine-400 mb-2">{"// services"}</motion.p>
+            <motion.p variants={staggerItem} className="font-mono text-xs font-medium text-pine-400 mb-2">{t.home.servicesTag}</motion.p>
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
               <motion.h2 variants={staggerItem} className="font-display font-bold text-xl sm:text-2xl text-bone tracking-tight">
-                How I can help you
+                {t.home.servicesTitle}
               </motion.h2>
               <motion.div
                 variants={staggerItem}
@@ -533,14 +551,14 @@ export default function HomeClient({ profile, skills, experiences, certificates,
                   <span className="relative inline-flex rounded-full h-2 w-2 bg-pine-400" />
                 </span>
                 <span className="text-[11px] text-mist font-mono">
-                  Available for freelance &amp; contracts
+                  {t.home.availableFreelance}
                 </span>
               </motion.div>
             </div>
 
             <motion.div variants={stagger} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
               {(() => {
-                const serviceIcons = resolveUniqueServiceIcons(services);
+                const serviceIcons = resolveUniqueServiceIcons(rawServices);
                 return services.map((srv, idx) => (
                   <motion.div
                     key={srv.id}
@@ -581,15 +599,15 @@ export default function HomeClient({ profile, skills, experiences, certificates,
                           </span>
                         ) : (
                           <span className="font-mono text-[11px] text-coal-500">
-                            Custom quote
+                            {t.home.customQuote}
                           </span>
                         )}
 
                         <a
-                          href={`mailto:${profile?.email || "hello@example.com"}?subject=${encodeURIComponent(`Service Inquiry: ${srv.title}`)}`}
+                          href={`mailto:${profile?.email || "hello@example.com"}?subject=${encodeURIComponent(t.home.inquirySubject(srv.title))}`}
                           className={`${BTN_PRESS} gap-1.5 bg-pine-400 text-coal-950 text-xs px-3.5 py-1.5`}
                         >
-                          Inquire
+                          {t.home.inquire}
                           <Icon icon="solar:arrow-right-linear" className="text-sm" />
                         </a>
                       </div>
@@ -614,19 +632,19 @@ export default function HomeClient({ profile, skills, experiences, certificates,
               <div className="w-[20rem] sm:w-[30rem] h-[20rem] sm:h-[30rem] rounded-full bg-pine-900/20 blur-[80px] sm:blur-[100px]" />
             </div>
             <div className="relative z-10">
-              <motion.p variants={staggerItem} className="font-mono text-xs font-medium text-pine-400 mb-2 sm:mb-3">{"// contact"}</motion.p>
+              <motion.p variants={staggerItem} className="font-mono text-xs font-medium text-pine-400 mb-2 sm:mb-3">{t.home.contactTag}</motion.p>
               <motion.h2 variants={staggerItem} className="font-bold text-xl sm:text-2xl md:text-3xl text-bone mb-3 font-display tracking-tight">
-                Let&apos;s work together
+                {t.home.contactTitle}
               </motion.h2>
               <motion.p variants={staggerItem} className="text-mist max-w-md mx-auto mb-6 leading-relaxed text-xs sm:text-sm">
-                I&apos;m open to freelance projects, full-time opportunities, or collaboration. Tell me about your project and let&apos;s discuss.
+                {t.home.contactBody}
               </motion.p>
               <motion.div variants={staggerItem} className="flex flex-col sm:flex-row justify-center gap-3 w-full sm:w-auto">
                 <a
                   href={profile?.email ? `mailto:${profile.email}` : "mailto:hello@example.com"}
                   className={BTN_PRIMARY}
                 >
-                  <Icon icon="solar:letter-bold" /> Send Email
+                  <Icon icon="solar:letter-bold" /> {t.home.sendEmail}
                 </a>
                 {profile?.linkedin_url && (
                   <a

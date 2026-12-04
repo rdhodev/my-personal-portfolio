@@ -3,6 +3,8 @@
 import { Icon } from "@iconify/react";
 import { useState, useEffect, useCallback } from "react";
 import { createClient } from "@/utils/supabase/client";
+import TranslationFields from "@/components/admin/TranslationFields";
+import type { Translations } from "@/utils/i18n/localize";
 
 interface Experience {
   id: string;
@@ -11,6 +13,7 @@ interface Experience {
   period: string;
   is_current: boolean;
   description: string;
+  translations?: Translations | null;
 }
 
 const BLANK: Omit<Experience, "id"> = { role: "", company: "", period: "", is_current: false, description: "" };
@@ -54,7 +57,7 @@ export default function AdminExperiencePage() {
       if (error) showToast("error", error.message);
       else { showToast("success", "Experience ditambahkan!"); await fetchExperiences(); closeModal(); }
     } else {
-      const { error } = await supabase.from("experience").update({ role: modal.data.role, company: modal.data.company, period: modal.data.period, is_current: modal.data.is_current, description: modal.data.description }).eq("id", modal.data.id!);
+      const { error } = await supabase.from("experience").update({ role: modal.data.role, company: modal.data.company, period: modal.data.period, is_current: modal.data.is_current, description: modal.data.description, translations: modal.data.translations ?? {} }).eq("id", modal.data.id!);
       if (error) showToast("error", error.message);
       else { showToast("success", "Experience diperbarui!"); await fetchExperiences(); closeModal(); }
     }
@@ -185,6 +188,13 @@ export default function AdminExperiencePage() {
                   {modal.data.is_current ? "YES" : "NO"}
                 </span>
               </button>
+              <TranslationFields
+                locale="id"
+                fields={[{ key: "role", label: "Role / Posisi" }, { key: "description", label: "Deskripsi", multiline: true }]}
+                value={modal.data.translations}
+                onChange={(tr) => setField("translations", tr)}
+                source={modal.data}
+              />
             </div>
             <div className="flex gap-3 pt-2">
               <button onClick={closeModal} className="flex-1 py-2.5 rounded-xl border border-coal-700 text-sm font-medium text-mist hover:bg-coal-800 transition">Cancel</button>

@@ -3,6 +3,8 @@
 import { Icon } from "@iconify/react";
 import { useState, useEffect, useRef, useCallback } from "react";
 import { createClient } from "@/utils/supabase/client";
+import TranslationFields from "@/components/admin/TranslationFields";
+import type { Translations } from "@/utils/i18n/localize";
 
 interface Project {
   id: string;
@@ -16,6 +18,7 @@ interface Project {
   demo_url: string | null;
   image_url: string | null;
   created_at: string;
+  translations?: Translations | null;
 }
 
 const GRADIENTS = [
@@ -157,6 +160,7 @@ export default function AdminProjectsPage() {
       github_url: modal.data.github_url,
       demo_url: modal.data.demo_url,
       image_url: modal.data.image_url,
+      translations: modal.data.translations ?? {},
     };
     if (modal.mode === "add") {
       const { error } = await supabase.from("projects").insert(payload);
@@ -431,6 +435,14 @@ export default function AdminProjectsPage() {
                   </button>
                 </div>
               </div>
+
+              <TranslationFields
+                locale="id"
+                fields={[{ key: "title", label: "Judul Proyek" }, { key: "description", label: "Deskripsi", multiline: true }]}
+                value={modal.data.translations}
+                onChange={(tr) => setField("translations", tr)}
+                source={modal.data}
+              />
             </div>
 
             {/* Actions */}

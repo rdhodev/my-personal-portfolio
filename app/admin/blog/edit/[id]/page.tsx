@@ -5,6 +5,8 @@ import { useState, useEffect } from "react";
 import { useRouter, useParams } from "next/navigation";
 import { createClient } from "@/utils/supabase/client";
 import dynamic from "next/dynamic";
+import PostTranslationEditor from "@/components/admin/PostTranslationEditor";
+import type { Translations } from "@/utils/i18n/localize";
 
 // Dynamically import the rich editor to avoid SSR issues
 const RichTextEditor = dynamic(() => import("@/components/RichTextEditor"), {
@@ -37,6 +39,7 @@ export default function EditBlogPage() {
   const [category, setCategory] = useState(CATEGORIES[0]);
   const [readTime, setReadTime] = useState("5 min read");
   const [gradient, setGradient] = useState(GRADIENTS[0].value);
+  const [translations, setTranslations] = useState<Translations>({});
   const [date, setDate] = useState("");
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -53,7 +56,7 @@ export default function EditBlogPage() {
     async function fetchPost() {
       const { data, error } = await supabase
         .from("posts")
-        .select("title, excerpt, content, category, read_time, gradient, date")
+        .select("title, excerpt, content, category, read_time, gradient, date, translations")
         .eq("id", id)
         .single();
 
@@ -67,6 +70,7 @@ export default function EditBlogPage() {
         setReadTime(data.read_time);
         setGradient(data.gradient);
         setDate(data.date);
+        setTranslations(data.translations ?? {});
       }
       setLoading(false);
     }
@@ -91,6 +95,7 @@ export default function EditBlogPage() {
         category,
         read_time: readTime,
         gradient,
+        translations,
         date,
       })
       .eq("id", id);
@@ -211,6 +216,8 @@ export default function EditBlogPage() {
                 />
               )}
             </div>
+
+            <PostTranslationEditor value={translations} onChange={setTranslations} />
           </div>
 
           {/* ── Sidebar Settings Column ──────────────────────────────── */}

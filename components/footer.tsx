@@ -1,11 +1,15 @@
+"use client";
+
 import { Icon } from "@iconify/react";
+import { useLanguage } from "@/components/LanguageProvider";
 
 export default function Footer() {
+  const { t } = useLanguage();
   return (
     <footer className="bg-coal-950 border-t border-coal-700 py-8 font-sans">
       <div className="max-w-5xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-4">
         <p className="text-xs sm:text-sm text-mist text-center sm:text-left">
-          &copy; {new Date().getFullYear()} Ridho Hidayat. All rights reserved.
+          &copy; {new Date().getFullYear()} Ridho Hidayat. {t.footer.rights}
         </p>
         <div className="flex gap-2 sm:gap-4">
           <a
