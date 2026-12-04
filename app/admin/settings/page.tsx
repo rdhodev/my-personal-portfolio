@@ -26,7 +26,7 @@ interface ProfileSettings {
 const PROFILE_ID = "00000000-0000-0000-0000-000000000000";
 
 export default function AdminSettingsPage() {
-  const supabase = createClient();
+  const [supabase] = useState(createClient);
   const [activeTab, setActiveTab] = useState<SettingsTab>("account");
   const [settings, setSettings] = useState<ProfileSettings>({
     full_name: "",
@@ -49,7 +49,6 @@ export default function AdminSettingsPage() {
 
   useEffect(() => {
     async function fetchSettings() {
-      setIsLoading(true);
       const { data, error } = await supabase
         .from("profile")
         .select("full_name, email, site_title, domain, contact_email, meta_title, meta_description, keywords")
@@ -66,7 +65,7 @@ export default function AdminSettingsPage() {
       setIsLoading(false);
     }
     fetchSettings();
-  }, []);
+  }, [supabase]);
 
   const handleChange = (field: keyof ProfileSettings, value: string) => {
     setSettings((prev) => ({ ...prev, [field]: value }));

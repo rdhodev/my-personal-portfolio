@@ -1,7 +1,7 @@
 "use client";
 
 import { Icon } from "@iconify/react";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { createClient } from "@/utils/supabase/client";
 import { SERVICE_ICON_OPTIONS, inferServiceIcon, resolveServiceIcon, resolveUniqueServiceIcons } from "@/utils/service-icon";
 
@@ -16,7 +16,7 @@ interface Service {
 const BLANK: Omit<Service, "id"> = { title: "", description: "", price: "", icon: SERVICE_ICON_OPTIONS[0] };
 
 export default function AdminServicesPage() {
-  const supabase = createClient();
+  const [supabase] = useState(createClient);
   const [services, setServices] = useState<Service[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [modal, setModal] = useState<{ open: boolean; mode: "add" | "edit"; data: Omit<Service, "id"> & { id?: string } }>({
@@ -32,14 +32,16 @@ export default function AdminServicesPage() {
     setTimeout(() => setToast(null), 3000);
   };
 
-  const fetchServices = async () => {
-    setIsLoading(true);
+  const fetchServices = useCallback(async () => {
     const { data, error } = await supabase.from("services").select("*").order("created_at", { ascending: true });
     if (!error && data) setServices(data as Service[]);
     setIsLoading(false);
-  };
+  }, [supabase]);
 
-  useEffect(() => { fetchServices(); }, []);
+  useEffect(() => {
+    const load = async () => { await fetchServices(); };
+    load();
+  }, [fetchServices]);
 
   const openAdd = () => {
     setIconManuallyPicked(false);

@@ -1,7 +1,7 @@
 "use client";
 
 import { Icon } from "@iconify/react";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { createClient } from "@/utils/supabase/client";
 
 interface Certificate {
@@ -22,7 +22,7 @@ const COLORS = [
 const BLANK: Omit<Certificate, "id"> = { title: "", issuer: "", date: "", color: COLORS[0].value };
 
 export default function AdminCertificatesPage() {
-  const supabase = createClient();
+  const [supabase] = useState(createClient);
   const [certs, setCerts] = useState<Certificate[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [modal, setModal] = useState<{ open: boolean; mode: "add" | "edit"; data: Omit<Certificate, "id"> & { id?: string } }>({
@@ -37,14 +37,16 @@ export default function AdminCertificatesPage() {
     setTimeout(() => setToast(null), 3000);
   };
 
-  const fetchCerts = async () => {
-    setIsLoading(true);
+  const fetchCerts = useCallback(async () => {
     const { data, error } = await supabase.from("certificates").select("*").order("created_at", { ascending: false });
     if (!error && data) setCerts(data as Certificate[]);
     setIsLoading(false);
-  };
+  }, [supabase]);
 
-  useEffect(() => { fetchCerts(); }, []);
+  useEffect(() => {
+    const load = async () => { await fetchCerts(); };
+    load();
+  }, [fetchCerts]);
 
   const openAdd = () => setModal({ open: true, mode: "add", data: { ...BLANK } });
   const openEdit = (cert: Certificate) => setModal({ open: true, mode: "edit", data: { ...cert } });

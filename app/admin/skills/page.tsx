@@ -1,7 +1,7 @@
 "use client";
 
 import { Icon } from "@iconify/react";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { createClient } from "@/utils/supabase/client";
 
 interface Skill {
@@ -17,7 +17,7 @@ const CATEGORIES = ["Programming", "Mobile", "Web", "AI", "Tools", "Others"];
 const BLANK_SKILL: Omit<Skill, "id"> = { name: "", icon: "", level: 80, category: "Programming" };
 
 export default function AdminSkillsPage() {
-  const supabase = createClient();
+  const [supabase] = useState(createClient);
   const [skills, setSkills] = useState<Skill[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [modal, setModal] = useState<{ open: boolean; mode: "add" | "edit"; data: Omit<Skill, "id"> & { id?: string } }>({
@@ -35,23 +35,26 @@ export default function AdminSkillsPage() {
     setTimeout(() => setToast(null), 3000);
   };
 
-  const fetchSkills = async () => {
-    setIsLoading(true);
+  const fetchSkills = useCallback(async () => {
     const { data, error } = await supabase.from("skills").select("*").order("created_at", { ascending: true });
     if (!error && data) setSkills(data as Skill[]);
     setIsLoading(false);
-  };
-
-  useEffect(() => { fetchSkills(); }, []);
+  }, [supabase]);
 
   useEffect(() => {
-    if (!modal.open) return;
-    const term = (iconQuery.trim() || modal.data.name.trim());
-    if (term.length < 2) {
-      setIconResults([]);
-      setSearchingIcons(false);
-      return;
-    }
+    const load = async () => { await fetchSkills(); };
+    load();
+  }, [fetchSkills]);
+
+  const iconTerm = iconQuery.trim() || modal.data.name.trim();
+  const canSearchIcons = modal.open && iconTerm.length >= 2;
+  // Results from an earlier, longer term are hidden instead of cleared in the effect.
+  const visibleIconResults = canSearchIcons ? iconResults : [];
+  const isSearchingIcons = canSearchIcons && searchingIcons;
+
+  useEffect(() => {
+    if (!canSearchIcons) return;
+    const term = iconTerm;
 
     const controller = new AbortController();
     const timer = setTimeout(async () => {
@@ -76,7 +79,7 @@ export default function AdminSkillsPage() {
       clearTimeout(timer);
       controller.abort();
     };
-  }, [modal.open, iconQuery, modal.data.name]);
+  }, [canSearchIcons, iconTerm]);
 
   const openAdd = () => {
     setIconQuery("");
@@ -226,14 +229,14 @@ export default function AdminSkillsPage() {
                       onChange={(e) => setIconQuery(e.target.value)}
                       className="w-full pl-8 pr-8 py-2 rounded-lg border border-coal-800 bg-coal-900 text-bone text-xs focus:outline-none focus:border-pine-500"
                     />
-                    {searchingIcons && (
+                    {isSearchingIcons && (
                       <Icon icon="solar:refresh-bold" className="absolute right-3 top-1/2 -translate-y-1/2 text-pine-400 text-sm animate-spin" />
                     )}
                   </div>
 
-                  {iconResults.length > 0 ? (
+                  {visibleIconResults.length > 0 ? (
                     <div className="grid grid-cols-5 gap-2 max-h-36 overflow-y-auto pr-1">
-                      {iconResults.map((iconName) => {
+                      {visibleIconResults.map((iconName) => {
                         const selected = modal.data.icon === iconName;
                         return (
                           <button
@@ -257,9 +260,9 @@ export default function AdminSkillsPage() {
                     </div>
                   ) : (
                     <p className="text-[11px] text-coal-500 text-center py-2">
-                      {searchingIcons
+                      {isSearchingIcons
                         ? "Mencari logo..."
-                        : (iconQuery.trim() || modal.data.name.trim()).length < 2
+                        : iconTerm.length < 2
                         ? "Ketik minimal 2 huruf untuk mencari logo tech stack."
                         : "Logo tidak ditemukan. Coba kata kunci lain (misal: nextjs, python)."}
                     </p>

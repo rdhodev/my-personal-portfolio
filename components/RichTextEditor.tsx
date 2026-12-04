@@ -89,7 +89,6 @@ function CustomBubbleMenu({ editor }: { editor: ReturnType<typeof useEditor> }) 
       }
 
       const editorDom = editor.view.dom;
-      const editorRect = editorDom.getBoundingClientRect();
       const editorParent = editorDom.parentElement?.getBoundingClientRect();
       if (!editorParent) return;
 
@@ -395,7 +394,7 @@ export default function RichTextEditor({
           .upload(filePath, file, { cacheControl: "3600", upsert: true });
 
         if (error) {
-          const { data: fbData, error: fbError } = await supabase.storage
+          const { error: fbError } = await supabase.storage
             .from("blog-assets")
             .upload(filePath, file, { cacheControl: "3600", upsert: true });
           if (fbError) throw fbError;
@@ -418,8 +417,8 @@ export default function RichTextEditor({
             .run();
           setUploadToast("✅ Gambar berhasil disisipkan!");
         }
-      } catch (err: any) {
-        setUploadToast("❌ Gagal upload: " + err.message);
+      } catch (err) {
+        setUploadToast("❌ Gagal upload: " + (err as Error).message);
       } finally {
         setUploading(false);
         setTimeout(() => setUploadToast(null), 3000);

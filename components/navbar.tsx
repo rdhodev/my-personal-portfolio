@@ -101,14 +101,14 @@ export default function Navbar() {
             })}
           </div>
 
-          {/* CTA "Let's Talk" on the right */}
+          {/* CTA "Let&apos;s Talk" on the right */}
           <div className="hidden md:flex items-center">
             <Link
               href="/#contact"
               className="inline-flex items-center justify-center gap-1.5 bg-pine-400 text-coal-950 text-xs font-bold px-4 py-2 shadow-[4px_4px_0px_#000000] hover:shadow-[2px_2px_0px_#000000] hover:translate-x-[2px] hover:translate-y-[2px] transition-all duration-150 active:shadow-none active:translate-x-1 active:translate-y-1 cursor-pointer"
             >
               <Icon icon="solar:letter-bold" />
-              Let's Talk
+              Let&apos;s Talk
             </Link>
           </div>
 
@@ -161,7 +161,7 @@ export default function Navbar() {
               className="flex items-center justify-center gap-2 bg-pine-400 text-coal-950 text-xs font-bold py-2.5 px-4 w-full shadow-[4px_4px_0px_#000000] hover:shadow-[2px_2px_0px_#000000] hover:translate-x-[2px] hover:translate-y-[2px] transition-all duration-150 active:shadow-none active:translate-x-1 active:translate-y-1 cursor-pointer"
             >
               <Icon icon="solar:letter-bold" className="text-sm" />
-              Let's Talk
+              Let&apos;s Talk
             </Link>
           </div>
         </div>

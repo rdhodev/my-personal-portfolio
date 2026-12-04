@@ -5,6 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { createClient } from "@/utils/supabase/client";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -19,26 +20,19 @@ export default function LoginPage() {
     setIsLoading(true);
 
     try {
-      const res = await fetch("/api/admin/login", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, password }),
-      });
+      const supabase = createClient();
+      const { error: signInError } = await supabase.auth.signInWithPassword({ email, password });
 
-      const data = await res.json();
-
-      if (!res.ok) {
-        setError(data.message || "Login gagal. Coba lagi.");
+      if (signInError) {
+        setError("Email atau password salah.");
         return;
       }
 
-      if (data.requireOtp) {
-        // Redirect to OTP verification page
-        router.push("/admin/verify-otp");
-        return;
-      }
+      // Password OK (aal1). 2FA is required next: verify, or set it up the first time.
+      const { data: factors } = await supabase.auth.mfa.listFactors();
+      const hasVerifiedTotp = (factors?.totp ?? []).some((f) => f.status === "verified");
 
-      router.push("/admin/dashboard");
+      router.push(hasVerifiedTotp ? "/admin/verify-otp" : "/admin/mfa-setup");
       router.refresh();
     } catch {
       setError("Terjadi kesalahan. Periksa koneksi internet kamu.");
@@ -113,7 +107,7 @@ export default function LoginPage() {
             {!error && (
               <div className="flex items-start gap-2 px-3 py-2.5 rounded-xl bg-pine-500/10 border border-pine-500/20 text-pine-400 text-xs">
                 <Icon icon="solar:info-circle-bold" className="text-sm shrink-0 mt-0.5" />
-                Setelah login, kode OTP akan dikirim ke email kamu untuk verifikasi.
+                Setelah login, masukkan kode 6 digit dari aplikasi authenticator kamu.
               </div>
             )}
 
@@ -125,7 +119,7 @@ export default function LoginPage() {
               {isLoading ? (
                 <>
                   <Icon icon="solar:spinner-bold" className="animate-spin text-base" />
-                  Mengirim OTP...
+                  Memeriksa...
                 </>
               ) : (
                 <>

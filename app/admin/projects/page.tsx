@@ -1,7 +1,7 @@
 "use client";
 
 import { Icon } from "@iconify/react";
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
 import { createClient } from "@/utils/supabase/client";
 
 interface Project {
@@ -31,7 +31,7 @@ const BLANK: Omit<Project, "id" | "created_at"> = {
 };
 
 export default function AdminProjectsPage() {
-  const supabase = createClient();
+  const [supabase] = useState(createClient);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const [projects, setProjects] = useState<Project[]>([]);
@@ -54,14 +54,16 @@ export default function AdminProjectsPage() {
     setTimeout(() => setToast(null), 3500);
   };
 
-  const fetchProjects = async () => {
-    setIsLoading(true);
+  const fetchProjects = useCallback(async () => {
     const { data, error } = await supabase.from("projects").select("*").order("created_at", { ascending: false });
     if (!error && data) setProjects(data as Project[]);
     setIsLoading(false);
-  };
+  }, [supabase]);
 
-  useEffect(() => { fetchProjects(); }, []);
+  useEffect(() => {
+    const load = async () => { await fetchProjects(); };
+    load();
+  }, [fetchProjects]);
 
   const openAdd = () => {
     setImagePreview(null);
@@ -111,7 +113,7 @@ export default function AdminProjectsPage() {
 
       if (error) {
         // Fallback to blog-assets
-        const { data: fbData, error: fbError } = await supabase.storage
+        const { error: fbError } = await supabase.storage
           .from("blog-assets")
           .upload(filePath, file, { cacheControl: "3600", upsert: true });
 
@@ -126,8 +128,8 @@ export default function AdminProjectsPage() {
       setField("image_url", publicUrl);
       setImagePreview(publicUrl);
       showToast("success", "Gambar berhasil diunggah!");
-    } catch (err: any) {
-      showToast("error", "Gagal mengunggah: " + err.message);
+    } catch (err) {
+      showToast("error", "Gagal mengunggah: " + (err as Error).message);
       setImagePreview(modal.data.image_url || null);
     } finally {
       setUploading(false);
@@ -228,6 +230,7 @@ export default function AdminProjectsPage() {
                       <div className="flex items-center gap-3">
                         {/* Thumbnail */}
                         {proj.image_url ? (
+                          // eslint-disable-next-line @next/next/no-img-element -- admin preview; may be a local blob: URL that next/image cannot load
                           <img
                             src={proj.image_url}
                             alt={proj.title}
@@ -293,6 +296,7 @@ export default function AdminProjectsPage() {
 
                 {imagePreview ? (
                   <div className="relative rounded-xl overflow-hidden border border-coal-700 group">
+                    {/* eslint-disable-next-line @next/next/no-img-element -- admin preview; may be a local blob: URL that next/image cannot load */}
                     <img
                       src={imagePreview}
                       alt="Preview"
