@@ -1,7 +1,7 @@
 "use client";
 
 import { Icon } from "@iconify/react";
-import { useState, useRef } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/utils/supabase/client";
 import dynamic from "next/dynamic";
@@ -150,7 +150,7 @@ export default function WriteBlogPage() {
           {/* Title */}
           <div className="bg-coal-900 border border-coal-800 rounded-2xl px-6 pt-6 pb-4 space-y-4">
             <div>
-              <label className="block text-xs font-medium text-mist mb-1.5 font-mono">// TITLE</label>
+              <label className="block text-xs font-medium text-mist mb-1.5 font-mono">{"// TITLE"}</label>
               <input
                 type="text"
                 placeholder="Judul Artikel..."
@@ -162,7 +162,7 @@ export default function WriteBlogPage() {
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-mist mb-1.5 font-mono">// SLUG (SEO)</label>
+              <label className="block text-xs font-medium text-mist mb-1.5 font-mono">{"// SLUG (SEO)"}</label>
               <input
                 type="text"
                 placeholder="slug-artikel-seo"
@@ -177,7 +177,7 @@ export default function WriteBlogPage() {
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-mist mb-1.5 font-mono">// EXCERPT / SUMMARY</label>
+              <label className="block text-xs font-medium text-mist mb-1.5 font-mono">{"// EXCERPT / SUMMARY"}</label>
               <textarea
                 rows={2}
                 placeholder="Ringkasan pendek artikel yang memikat pembaca..."
@@ -192,7 +192,7 @@ export default function WriteBlogPage() {
           {/* Rich Text Editor */}
           <div className="bg-coal-900 border border-coal-800 rounded-2xl p-6">
             <div className="flex items-center justify-between mb-3">
-              <label className="block text-xs font-medium text-mist font-mono">// KONTEN ARTIKEL</label>
+              <label className="block text-xs font-medium text-mist font-mono">{"// KONTEN ARTIKEL"}</label>
               <div className="flex items-center gap-1.5 text-[10px] text-coal-600 font-mono">
                 <Icon icon="solar:magic-stick-3-linear" className="text-pine-500 text-sm" />
                 Rich editor · Seret gambar, pilih teks untuk format
@@ -210,7 +210,7 @@ export default function WriteBlogPage() {
         <div className="lg:col-span-4 space-y-6">
           {/* Metadata */}
           <div className="bg-coal-900 border border-coal-800 rounded-2xl p-5 space-y-4">
-            <h3 className="text-xs font-semibold text-bone font-mono">// ARTICLE CONFIG</h3>
+            <h3 className="text-xs font-semibold text-bone font-mono">{"// ARTICLE CONFIG"}</h3>
 
             <div className="space-y-3.5">
               <div>
@@ -268,7 +268,7 @@ export default function WriteBlogPage() {
 
           {/* Tips Panel */}
           <div className="bg-coal-900 border border-coal-800 rounded-2xl p-5 space-y-3">
-            <h3 className="text-xs font-semibold text-bone font-mono">// TIPS EDITOR</h3>
+            <h3 className="text-xs font-semibold text-bone font-mono">{"// TIPS EDITOR"}</h3>
             <ul className="space-y-2">
               {[
                 { icon: "solar:cursor-linear", text: "Pilih teks → toolbar format muncul" },

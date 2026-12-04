@@ -3,7 +3,7 @@
 import { Icon } from "@iconify/react";
 import { useState, useEffect, useRef } from "react";
 import { createClient } from "@/utils/supabase/client";
-import Cropper from "react-easy-crop";
+import Cropper, { type Area } from "react-easy-crop";
 import { getCroppedImg } from "@/utils/cropImage";
 
 interface Profile {
@@ -26,7 +26,7 @@ interface Profile {
 const PROFILE_ID = "00000000-0000-0000-0000-000000000000";
 
 export default function AdminProfilePage() {
-  const supabase = createClient();
+  const [supabase] = useState(createClient);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const [profile, setProfile] = useState<Profile>({
@@ -69,7 +69,6 @@ export default function AdminProfilePage() {
 
   useEffect(() => {
     async function fetchProfile() {
-      setIsLoading(true);
       const { data, error } = await supabase
         .from("profile")
         .select("*")
@@ -86,7 +85,7 @@ export default function AdminProfilePage() {
       setIsLoading(false);
     }
     fetchProfile();
-  }, []);
+  }, [supabase]);
 
   const handleChange = (field: keyof Profile, value: string | boolean | null) => {
     setProfile((prev) => ({ ...prev, [field]: value }));
@@ -110,7 +109,7 @@ export default function AdminProfilePage() {
   };
 
   // 2. Dipanggil ketika react-easy-crop selesai melacak koordinat
-  const onCropComplete = (croppedArea: any, croppedAreaPixels: any) => {
+  const onCropComplete = (_croppedArea: Area, croppedAreaPixels: Area) => {
     setCroppedAreaPixels(croppedAreaPixels);
   };
 
@@ -128,7 +127,7 @@ export default function AdminProfilePage() {
       const fileName = `avatar-${Date.now()}.png`;
       const filePath = `profile/${fileName}`;
 
-      const { data, error } = await supabase.storage
+      const { error } = await supabase.storage
         .from("portfolio-assets")
         .upload(filePath, croppedBlob, {
           contentType: "image/png",
@@ -144,8 +143,8 @@ export default function AdminProfilePage() {
       handleChange("avatar_url", publicUrl);
       setImageSrc(null); // Tutup modal crop
       showToast("success", "Foto profil berhasil diunggah! Klik Save Changes untuk menyimpan.");
-    } catch (err: any) {
-      showToast("error", "Gagal crop / unggah foto: " + err.message);
+    } catch (err) {
+      showToast("error", "Gagal crop / unggah foto: " + (err as Error).message);
     } finally {
       setIsUploading(false);
       if (fileInputRef.current) fileInputRef.current.value = "";
@@ -296,6 +295,7 @@ export default function AdminProfilePage() {
             <h3 className="font-semibold text-bone text-sm mb-4">Profile Photo</h3>
             <div className="relative w-28 h-28 mx-auto mb-4 group">
               {profile.avatar_url ? (
+                // eslint-disable-next-line @next/next/no-img-element -- admin preview of an uploaded avatar
                 <img
                   src={profile.avatar_url}
                   alt="Profile Preview"
@@ -453,8 +453,8 @@ export default function AdminProfilePage() {
                             const { data: urlData } = supabase.storage.from("portfolio-assets").getPublicUrl(filePath);
                             handleChange("resume_url", urlData.publicUrl);
                             showToast("success", "File CV berhasil diunggah! Jangan lupa klik Save Changes.");
-                          } catch (err: any) {
-                            showToast("error", "Gagal upload CV: " + err.message);
+                          } catch (err) {
+                            showToast("error", "Gagal upload CV: " + (err as Error).message);
                           } finally {
                             setIsUploading(false);
                             e.target.value = "";

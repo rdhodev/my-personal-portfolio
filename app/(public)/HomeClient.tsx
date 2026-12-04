@@ -241,7 +241,7 @@ export default function HomeClient({ profile, skills, experiences, certificates,
       <section id="about" className="max-w-5xl mx-auto px-4  py-14 sm:py-20 md:py-28">
         <RevealSection>
           <motion.p variants={staggerItem} className="font-mono text-xs font-medium text-pine-400 mb-3">
-            // about
+            {"// about"}
           </motion.p>
           <div className="grid grid-cols-1 lg:grid-cols-5 gap-8 lg:gap-10 items-start">
             <div className="lg:col-span-3">
@@ -300,7 +300,7 @@ export default function HomeClient({ profile, skills, experiences, certificates,
       {/* ── SKILLS ───────────────────────────────────────────────────────── */}
       <section id="skills" className="max-w-5xl mx-auto px-4 py-14 sm:py-20 md:py-28">
         <RevealSection>
-          <motion.p variants={staggerItem} className="font-mono text-xs font-medium text-pine-400 mb-2 sm:mb-3">// skills</motion.p>
+          <motion.p variants={staggerItem} className="font-mono text-xs font-medium text-pine-400 mb-2 sm:mb-3">{"// skills"}</motion.p>
           <motion.h2 variants={staggerItem} className="font-display font-bold text-xl sm:text-2xl text-bone mb-7 sm:mb-8 tracking-tight">
             Tools I use on a daily basis
           </motion.h2>
@@ -335,7 +335,7 @@ export default function HomeClient({ profile, skills, experiences, certificates,
       {experiences.length > 0 && (
         <section id="experience" className="max-w-5xl mx-auto px-4 py-14 sm:py-16 md:py-20">
           <RevealSection>
-            <motion.p variants={staggerItem} className="font-mono text-xs font-medium text-pine-400 mb-3">// experience</motion.p>
+            <motion.p variants={staggerItem} className="font-mono text-xs font-medium text-pine-400 mb-3">{"// experience"}</motion.p>
             <motion.h2 variants={staggerItem} className="font-display font-bold text-xl sm:text-2xl text-bone mb-8 tracking-tight">
               Work experience
             </motion.h2>
@@ -369,7 +369,7 @@ export default function HomeClient({ profile, skills, experiences, certificates,
       {projects.length > 0 && (
         <section id="work" className="max-w-5xl mx-auto px-4 py-14 sm:py-20 md:py-28">
           <RevealSection>
-            <motion.p variants={staggerItem} className="font-mono text-xs font-medium text-pine-400 mb-3">// recent work</motion.p>
+            <motion.p variants={staggerItem} className="font-mono text-xs font-medium text-pine-400 mb-3">{"// recent work"}</motion.p>
             <motion.h2 variants={staggerItem} className="font-display font-bold text-xl sm:text-2xl text-bone mb-8 tracking-tight">
               Selected projects
             </motion.h2>
@@ -469,7 +469,7 @@ export default function HomeClient({ profile, skills, experiences, certificates,
       {certificates.length > 0 && (
         <section id="certificates" className="max-w-5xl mx-auto px-4 py-14 sm:py-20 md:py-28">
           <RevealSection>
-            <motion.p variants={staggerItem} className="font-mono text-xs font-medium text-pine-400 mb-2">// certificates</motion.p>
+            <motion.p variants={staggerItem} className="font-mono text-xs font-medium text-pine-400 mb-2">{"// certificates"}</motion.p>
             <motion.h2 variants={staggerItem} className="font-display font-bold text-xl sm:text-2xl text-bone mb-8 tracking-tight">
               Certificates &amp; Credentials
             </motion.h2>
@@ -519,7 +519,7 @@ export default function HomeClient({ profile, skills, experiences, certificates,
       {services.length > 0 && (
         <section id="services" className="max-w-5xl mx-auto px-4 py-14 sm:py-20 md:py-28">
           <RevealSection>
-            <motion.p variants={staggerItem} className="font-mono text-xs font-medium text-pine-400 mb-2">// services</motion.p>
+            <motion.p variants={staggerItem} className="font-mono text-xs font-medium text-pine-400 mb-2">{"// services"}</motion.p>
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
               <motion.h2 variants={staggerItem} className="font-display font-bold text-xl sm:text-2xl text-bone tracking-tight">
                 How I can help you
@@ -614,12 +614,12 @@ export default function HomeClient({ profile, skills, experiences, certificates,
               <div className="w-[20rem] sm:w-[30rem] h-[20rem] sm:h-[30rem] rounded-full bg-pine-900/20 blur-[80px] sm:blur-[100px]" />
             </div>
             <div className="relative z-10">
-              <motion.p variants={staggerItem} className="font-mono text-xs font-medium text-pine-400 mb-2 sm:mb-3">// contact</motion.p>
+              <motion.p variants={staggerItem} className="font-mono text-xs font-medium text-pine-400 mb-2 sm:mb-3">{"// contact"}</motion.p>
               <motion.h2 variants={staggerItem} className="font-bold text-xl sm:text-2xl md:text-3xl text-bone mb-3 font-display tracking-tight">
-                Let's work together
+                Let&apos;s work together
               </motion.h2>
               <motion.p variants={staggerItem} className="text-mist max-w-md mx-auto mb-6 leading-relaxed text-xs sm:text-sm">
-                I'm open to freelance projects, full-time opportunities, or collaboration. Tell me about your project and let's discuss.
+                I&apos;m open to freelance projects, full-time opportunities, or collaboration. Tell me about your project and let&apos;s discuss.
               </motion.p>
               <motion.div variants={staggerItem} className="flex flex-col sm:flex-row justify-center gap-3 w-full sm:w-auto">
                 <a

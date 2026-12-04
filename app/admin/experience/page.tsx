@@ -1,7 +1,7 @@
 "use client";
 
 import { Icon } from "@iconify/react";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { createClient } from "@/utils/supabase/client";
 
 interface Experience {
@@ -16,7 +16,7 @@ interface Experience {
 const BLANK: Omit<Experience, "id"> = { role: "", company: "", period: "", is_current: false, description: "" };
 
 export default function AdminExperiencePage() {
-  const supabase = createClient();
+  const [supabase] = useState(createClient);
   const [experiences, setExperiences] = useState<Experience[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [modal, setModal] = useState<{ open: boolean; mode: "add" | "edit"; data: Omit<Experience, "id"> & { id?: string } }>({
@@ -31,14 +31,16 @@ export default function AdminExperiencePage() {
     setTimeout(() => setToast(null), 3000);
   };
 
-  const fetchExperiences = async () => {
-    setIsLoading(true);
+  const fetchExperiences = useCallback(async () => {
     const { data, error } = await supabase.from("experience").select("*").order("created_at", { ascending: false });
     if (!error && data) setExperiences(data as Experience[]);
     setIsLoading(false);
-  };
+  }, [supabase]);
 
-  useEffect(() => { fetchExperiences(); }, []);
+  useEffect(() => {
+    const load = async () => { await fetchExperiences(); };
+    load();
+  }, [fetchExperiences]);
 
   const openAdd = () => setModal({ open: true, mode: "add", data: { ...BLANK } });
   const openEdit = (exp: Experience) => setModal({ open: true, mode: "edit", data: { ...exp } });

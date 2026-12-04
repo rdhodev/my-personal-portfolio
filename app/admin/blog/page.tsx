@@ -1,7 +1,7 @@
 "use client";
 
 import { Icon } from "@iconify/react";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/utils/supabase/client";
 
@@ -20,7 +20,7 @@ interface Post {
 
 export default function AdminBlogPage() {
   const router = useRouter();
-  const supabase = createClient();
+  const [supabase] = useState(createClient);
   const [posts, setPosts] = useState<Post[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [deleting, setDeleting] = useState<string | null>(null);
@@ -31,16 +31,16 @@ export default function AdminBlogPage() {
     setTimeout(() => setToast(null), 3000);
   };
 
-  const fetchPosts = async () => {
-    setIsLoading(true);
+  const fetchPosts = useCallback(async () => {
     const { data, error } = await supabase.from("posts").select("*").order("created_at", { ascending: false });
     if (!error && data) setPosts(data as Post[]);
     setIsLoading(false);
-  };
+  }, [supabase]);
 
   useEffect(() => {
-    fetchPosts();
-  }, []);
+    const load = async () => { await fetchPosts(); };
+    load();
+  }, [fetchPosts]);
 
   const handleDelete = async (id: string) => {
     if (!confirm("Are you sure you want to delete this post?")) return;

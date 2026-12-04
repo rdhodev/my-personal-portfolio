@@ -15,7 +15,7 @@ interface RecentProject {
 
 export default function AdminDashboardPage() {
   const router = useRouter();
-  const supabase = createClient();
+  const [supabase] = useState(createClient);
 
   const [stats, setStats] = useState([
     { title: "Projects", value: "—", detail: "", icon: "solar:gallery-wide-bold-duotone" },
@@ -30,7 +30,6 @@ export default function AdminDashboardPage() {
 
   useEffect(() => {
     async function fetchDashboardData() {
-      setIsLoading(true);
       const [projects, skills, certs, experience, services, posts] = await Promise.all([
         supabase.from("projects").select("id, title, tags, created_at, status").order("created_at", { ascending: false }),
         supabase.from("skills").select("id", { count: "exact" }),
@@ -42,7 +41,6 @@ export default function AdminDashboardPage() {
 
       const projectCount = projects.data?.length ?? 0;
       const publishedCount = projects.data?.filter((p) => p.status === "PUBLISHED").length ?? 0;
-      const draftCount = projectCount - publishedCount;
 
       setStats([
         { title: "Projects", value: String(projectCount), detail: `${publishedCount} published`, icon: "solar:gallery-wide-bold-duotone" },
@@ -57,7 +55,7 @@ export default function AdminDashboardPage() {
       setIsLoading(false);
     }
     fetchDashboardData();
-  }, []);
+  }, [supabase]);
 
   const formatDate = (dateStr: string) => {
     const d = new Date(dateStr);

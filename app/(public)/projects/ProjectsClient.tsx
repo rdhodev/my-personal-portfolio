@@ -57,13 +57,13 @@ export default function ProjectsClient({ projects }: { projects: Project[] }) {
           </motion.div>
 
           <motion.p variants={fadeUp} className="font-mono text-xs font-medium text-pine-400 mb-3">
-            // my work
+            {"// my work"}
           </motion.p>
           <motion.h1 variants={fadeUp} className="font-display font-bold text-2xl sm:text-3xl text-bone tracking-tight mb-3">
             Projects &amp; <span className="text-pine-400">Work</span>
           </motion.h1>
           <motion.p variants={fadeUp} className="text-mist max-w-lg leading-relaxed text-xs sm:text-sm mb-6 font-mono">
-            A collection of projects I've built — from personal side projects to products for real clients.
+            A collection of projects I&apos;ve built — from personal side projects to products for real clients.
           </motion.p>
 
           {/* Stats */}
