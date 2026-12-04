@@ -21,17 +21,10 @@ interface BlogPostClientProps {
 }
 
 export default function BlogPostClient({ post }: BlogPostClientProps) {
-  // Increment view count on mount (client-side)
+  // Increment view count on mount. Uses an RPC because the public may not UPDATE posts.
   useEffect(() => {
-    const increment = async () => {
-      const supabase = createClient();
-      await supabase
-        .from("posts")
-        .update({ views: (post.views || 0) + 1 })
-        .eq("slug", post.slug);
-    };
-    increment();
-  }, [post.slug, post.views]);
+    createClient().rpc("increment_views", { post_slug: post.slug }).then(() => {});
+  }, [post.slug]);
 
   return (
     <div className="min-h-screen bg-coal-950 text-bone pt-28 pb-20 font-sans relative overflow-hidden">

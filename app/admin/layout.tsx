@@ -5,6 +5,7 @@ import { Icon } from "@iconify/react";
 import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
+import { createClient } from "@/utils/supabase/client";
 
 export default function AdminLayout({
   children,
@@ -17,8 +18,14 @@ export default function AdminLayout({
 
   const isAuthPage =
     pathname === "/admin/login" ||
-    pathname === "/admin/register" ||
-    pathname === "/admin/verify-otp";
+    pathname === "/admin/verify-otp" ||
+    pathname === "/admin/mfa-setup";
+
+  const handleLogout = async () => {
+    await createClient().auth.signOut();
+    router.push("/admin/login");
+    router.refresh();
+  };
 
   if (isAuthPage) {
     return <div className="min-h-screen bg-gray-50 dark:bg-zinc-950 font-sans">{children}</div>;
@@ -155,9 +162,7 @@ export default function AdminLayout({
             View Live Site
           </Link>
           <button
-            onClick={() => {
-              window.location.href = "/api/admin/logout";
-            }}
+            onClick={handleLogout}
             className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-mist hover:bg-coal-800 hover:text-red-400 transition text-left"
           >
             <Icon icon="solar:logout-3-bold-duotone" className="text-lg" />
